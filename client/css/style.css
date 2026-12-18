@@ -670,6 +670,8 @@ body.native .cb-update { color: var(--text); }
 .ecp-btn:active { transform: scale(.96); }
 .ecp-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .ecp-copy svg path { stroke-dasharray: 2.2 1.8; }
+.ecp-ease svg path { stroke-dasharray: 2.2 1.8; }
+.ecp-ease svg circle { fill: currentColor; stroke: none; }
 .ecp-paste .ecp-fill { fill: currentColor; stroke: none; }
 .ecp-paste .ecp-check { stroke: var(--surface-2); stroke-width: 1.7; }
 .ecp-paste:hover .ecp-check { stroke: var(--surface-3); }
@@ -678,6 +680,10 @@ body.native .cb-update { color: var(--text); }
 .wq-easings .ecp-btn svg { width: 15px; height: 15px; }
 .ecp-lbl { word-break: normal; overflow-wrap: anywhere; }
 .wq-easings .ecp-lbl { font-size: calc(var(--fs) - 2.5px); -webkit-line-clamp: 3; line-height: 1.15; }
+/* Layout cell: the label on one line on top, the three buttons share the row under it */
+.wq-easings .w-ease-cp { flex-wrap: wrap; align-content: center; row-gap: 4px; padding: 0 2px; }
+.wq-easings .ecp-lbl { flex: 1 1 100%; display: block; white-space: nowrap; text-overflow: ellipsis; padding-left: 1px; }
+.wq-easings .ecp-btn { flex: 1 1 0; width: auto; min-width: 0; }
 
 /* ---------- Stagger (Offset Layers): [Num] [Step] + 4 icon buttons ---------- */
 .w-stagger { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

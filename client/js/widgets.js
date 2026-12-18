@@ -487,25 +487,35 @@
   W.easyKeyframes = function (d, ctx) { return graphEditor(d, ctx); };
 
   // ---------- Easings Manager ----------
-  // "N keys copied" + Copy (dashed diamond) / Paste (filled diamond with a check) icon buttons
+  // "N keys copied" / "N eases copied" + Copy (dashed diamond) / Copy ease (dashed curve) /
+  // Paste (filled diamond with a check) icon buttons. Paste puts back what was copied last.
   W.easings = function (d, ctx) {
     if (d.copied == null) d.copied = 0;
     var root = el('div', 'w w-row w-ease-cp');
     var lbl = el('div', 'ecp-lbl');
-    var paint = function () { lbl.textContent = d.copied + (d.copied === 1 ? ' key' : ' keys') + ' copied'; root.classList.toggle('has', d.copied > 0); };
+    var WHAT = { both: ['key', 'keys'], ease: ['ease', 'eases'], value: ['value', 'values'] };
+    var paint = function () {
+      var w = WHAT[d.mode] || WHAT.both;
+      lbl.textContent = d.copied + ' ' + w[d.copied === 1 ? 0 : 1] + ' copied';
+      root.classList.toggle('has', d.copied > 0);
+    };
     var c = el('button', 'ecp-btn ecp-copy', '<svg viewBox="0 0 16 16"><path d="M8 1.8L14.2 8 8 14.2 1.8 8z"/></svg>');
+    var ce = el('button', 'ecp-btn ecp-ease', '<svg viewBox="0 0 16 16"><path d="M2.6 13.2C7.4 13.2 8.6 2.8 13.4 2.8"/><circle cx="2.6" cy="13.2" r="1.4"/><circle cx="13.4" cy="2.8" r="1.4"/></svg>');
     var p = el('button', 'ecp-btn ecp-paste', '<svg viewBox="0 0 16 16"><path class="ecp-fill" d="M8 1.2L14.8 8 8 14.8 1.2 8z"/><path class="ecp-check" d="M5.2 8.2l1.9 1.9 3.8-3.9"/></svg>');
     c.title = 'Copy keyframes (easing + values) · Alt: easing only · Shift: values only';
-    p.title = 'Paste onto the selected keyframes · Alt: easing only · Shift: values only';
-    c.addEventListener('click', function (e) {
+    ce.title = 'Copy ease: only the easing of the selected keyframes (Paste then changes the ease, not the values)';
+    p.title = 'Paste what was copied onto the selected keyframes · Alt: easing only · Shift: values only';
+    var copy = function (e, opts, mode) {
       stop(e);
-      ctx.run('easingsCopy', {}, e).then(function (r) {
+      ctx.run('easingsCopy', opts, e).then(function (r) {
         var m = r && r.ok && /(\d+)/.exec(r.msg || '');
-        if (m) { d.copied = Number(m[1]); ctx.save(); paint(); }
+        if (m) { d.copied = Number(m[1]); d.mode = mode; ctx.save(); paint(); }
       });
-    });
+    };
+    c.addEventListener('click', function (e) { copy(e, {}, e.altKey ? 'ease' : e.shiftKey ? 'value' : 'both'); });
+    ce.addEventListener('click', function (e) { copy(e, { alt: true, shift: false }, 'ease'); });
     p.addEventListener('click', function (e) { stop(e); ctx.run('easingsPaste', {}, e); });
-    root.append(lbl, c, p);
+    root.append(lbl, c, ce, p);
     paint();
     return root;
   };

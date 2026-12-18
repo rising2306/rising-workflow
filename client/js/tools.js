@@ -207,7 +207,7 @@
     // ---------------- Easing ----------------
     { id: 'easyKeyframes', name: 'Graph Editor', cat: 'easing', widget: 'easyKeyframes', desc: 'Value / speed graph: drag the handles freely (overshoot allowed). Shift = lock axis, Ctrl = fine, Alt or Link = mirror, Auto = apply on release. Built-in and saved curves, Read from keys, Apply / In / Out / Linear / Hold.' },
     { id: 'easingPresets', name: 'Easing Presets', cat: 'easing', widget: 'easingPresets', icon: 'curvePreset', desc: 'Sine, Quad, Cubic, Quart, Quint, Expo, Circ, Back – In / Out / InOut.' },
-    { id: 'easings', name: 'Easings Manager', cat: 'easing', widget: 'easings', desc: 'Copy / paste values and easing.', mods: { alt: 'Easing only', shift: 'Values only' } },
+    { id: 'easings', name: 'Easings Manager', cat: 'easing', widget: 'easings', desc: 'Copy / paste values and easing. Copy ease button: copies only the easing of the selected keys, and Paste then keeps the curve shape on the keys it lands on.', mods: { alt: 'Easing only', shift: 'Values only' } },
     { id: 'copyKeyEasing', name: 'Copy Key Easing', cat: 'easing', host: 'easingsCopy', opts: { alt: true }, icon: 'easings', desc: 'Copies the easing of the selected keys.' },
     { id: 'pasteKeyEasing', name: 'Paste Key Easing', cat: 'easing', host: 'easingsPaste', opts: { alt: true }, icon: 'easings', desc: 'Pastes the copied easing onto the selected keys.' },
     { id: 'reverseKeyEasing', name: 'Reverse Key Easing', cat: 'easing', icon: 'reverse', desc: 'Reverses the in/out easing of each key segment.' },

@@ -84,11 +84,43 @@
     }
 
     // ---------------- Easings Manager ----------------
-    // copy: Alt = easing only, Shift = values only. paste: same.
+    // copy: Alt = easing only (the panel's "Copy ease" button), Shift = values only. paste: same.
+
+    // Speed of each ease (per dimension) as a share of its segment's average speed, so a pasted ease keeps
+    // its shape on keys that travel further, faster or on another property. a..b = the segment (key indices).
+    // null = no segment on that side, or no movement in it (the raw speed is used then).
+    function speedRatios(p, a, b, ease) {
+        if (!ease || a < 1 || b > p.numKeys) return null;
+        var r = [];
+        for (var d = 0; d < ease.length; d++) {
+            var avg = 0;
+            try { avg = MMW.segAvgSpeed(p, a, b, d); } catch (e) { avg = 0; }
+            r.push(isFinite(avg) && Math.abs(avg) > 1e-9 ? ease[d].speed / avg : null);
+        }
+        return r;
+    }
+    // The copied ease for key k on the segment a..b it lands on: same influence, speed re-scaled.
+    function easeOnSegment(p, k, a, b, ease, ratios) {
+        var out = MMW.fitEase(p, k, ease);
+        if (!ratios || !ratios.length || a < 1 || b > p.numKeys) return out;
+        for (var d = 0; d < out.length; d++) {
+            var r = ratios[Math.min(d, ratios.length - 1)], avg;
+            if (r === null) continue;
+            try { avg = MMW.segAvgSpeed(p, a, b, d); } catch (e) { continue; }
+            if (isFinite(avg)) out[d] = new KeyframeEase(r * avg, out[d].influence);
+        }
+        return out;
+    }
+
     T.easingsCopy = function (o) {
         var c = MMW.comp(), list = MMW.keyProps(c), clip = [];
         for (var i = 0; i < list.length; i++) {
-            for (var j = 0; j < list[i].keys.length; j++) clip.push(MMW.readKey(list[i].prop, list[i].keys[j]));
+            for (var j = 0; j < list[i].keys.length; j++) {
+                var p = list[i].prop, k = list[i].keys[j], d = MMW.readKey(p, k);
+                d.inR = speedRatios(p, k - 1, k, d.inE);
+                d.outR = speedRatios(p, k, k + 1, d.outE);
+                clip.push(d);
+            }
         }
         $.global.__mmwEaseClip = { keys: clip, mode: o.alt ? "ease" : (o.shift ? "value" : "both") };
         return "Copied " + clip.length + " keyframe(s)" + (o.alt ? " (easing)" : (o.shift ? " (values)" : "")) + ".";
@@ -106,7 +138,11 @@
                 if (mode !== "ease") { try { p.setValueAtKey(k, src.v); } catch (e) {} }
                 if (mode !== "value") {
                     try {
-                        if (src.inE && src.outE) p.setTemporalEaseAtKey(k, MMW.fitEase(p, k, src.inE), MMW.fitEase(p, k, src.outE));
+                        if (src.inE && src.outE) {
+                            // ease only: keep the curve's shape on this key's own segments (values stay theirs)
+                            if (mode === "ease") p.setTemporalEaseAtKey(k, easeOnSegment(p, k, k - 1, k, src.inE, src.inR), easeOnSegment(p, k, k, k + 1, src.outE, src.outR));
+                            else p.setTemporalEaseAtKey(k, MMW.fitEase(p, k, src.inE), MMW.fitEase(p, k, src.outE));
+                        }
                         p.setInterpolationTypeAtKey(k, src.inI, src.outI);
                     } catch (e2) {}
                 }
