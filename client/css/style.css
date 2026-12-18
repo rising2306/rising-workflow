@@ -734,3 +734,14 @@ body.native .ge-tool.ge-act { color: var(--text); }
 /* Snap off: items sit on their own grid cells; the dashed box shows where a dragged item lands */
 .q-grid.q-free { grid-auto-flow: row; position: relative; }
 .q-ghost { border: 1px dashed var(--accent); background: rgba(var(--accent-rgb), .12); pointer-events: none; }
+
+/* ---------- Layout presets (presets.js) ---------- */
+.lp-form { min-width: min(360px, 80vw); }
+.lp-folder .row { min-width: 0; }
+.lp-path { flex: 1; min-width: 0; padding: 5px 8px; background: var(--bg); border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-list { max-height: 34vh; min-height: 60px; }
+.lp-row { text-align: left; }
+.lp-row .lib-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-row .lib-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-auto .lib-text b { font-weight: 400; color: var(--muted); }
+.lp-empty { padding: 10px 6px; }

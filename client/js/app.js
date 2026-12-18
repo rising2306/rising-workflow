@@ -1172,6 +1172,8 @@
       else items.push({ label: 'Rename panel…', onClick: function () {
         var u = S.data.userPanels[slot.id]; U.prompt('Rename', 'Name', u.name, function (v) { u.name = v; S.save(); render(); });
       } });
+      // layout presets (presets.js): save / load this panel's layout, by default in Google Drive
+      if (window.LayoutPresets && S.data.userPanels[slot.id]) items = items.concat(window.LayoutPresets.menuItems(slot.id, { render: render, refreshLibrary: function () { loadLibrary(); } }), ['-']);
     }
     items.push({ label: 'Change content…', onClick: function () { contentPicker(r); } });
     items.push({ label: 'Settings…', onClick: openSettings }, { label: 'Reload host scripts', onClick: function () { loadHost(true); } }, { label: 'Diagnostics…', onClick: diagnostics });
