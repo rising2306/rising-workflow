@@ -32,12 +32,12 @@
 //  path shape layers in the active comp. No selection needed.
 // ============================================================
 //
-//  ── MenMen Workflow integration ─────────────────────────────
-//  The code below is the original V2.1 code. Changes (marked MenMen): the ScriptUI panel is gone -
+//  ── Rising Workflow integration ─────────────────────────────
+//  The code below is the original V2.1 code. Changes (marked Rising): the ScriptUI panel is gone -
 //  the tool runs at once with the V2.1 defaults and everything is set in Effect Controls;
 //  "Vertex Shape" / "Handle Shape" dropdowns pick the dot shapes live; Update Path keeps the
 //  values already set in Effect Controls.
-//  the settings come from the MenMen tool dialog (getSettings), and the three buttons are
+//  the settings come from the Rising tool dialog (getSettings), and the three buttons are
 //  the tool's click modes: click = Create Path, Alt = Update Path, Shift = Cleanup All Paths.
 // ============================================================
 
@@ -131,21 +131,21 @@
     // ══════════════════════════════════════════════════════════
     function setColor(fx, name, val) {
         var p; try { p = fx.property(name); } catch(e) { p = null; }
-        if (!p || !p.active) {  // MenMen: only new controls get the default, existing ones keep the user's value
+        if (!p || !p.active) {  // Rising: only new controls get the default, existing ones keep the user's value
             p = fx.addProperty("ADBE Color Control"); p.name = name;
             try { p.property(1).setValue(val); } catch(e) {}
         }
     }
     function setSlider(fx, name, val) {
         var p; try { p = fx.property(name); } catch(e) { p = null; }
-        if (!p || !p.active) {  // MenMen: only new controls get the default, existing ones keep the user's value
+        if (!p || !p.active) {  // Rising: only new controls get the default, existing ones keep the user's value
             p = fx.addProperty("ADBE Slider Control"); p.name = name;
             try { p.property(1).setValue(val); } catch(e) {}
         }
     }
     function setCheckbox(fx, name, val) {
         var p; try { p = fx.property(name); } catch(e) { p = null; }
-        if (!p || !p.active) {  // MenMen: only new controls get the default, existing ones keep the user's value
+        if (!p || !p.active) {  // Rising: only new controls get the default, existing ones keep the user's value
             p = fx.addProperty("ADBE Checkbox Control"); p.name = name;
             try { p.property(1).setValue(val ? 1 : 0); } catch(e) {}
         }
@@ -180,7 +180,7 @@
         setSlider(fx,   "Vertex Size",   opts.anchorSize);
         setSlider(fx,   "Handle Size",   opts.handleSize);
         setSlider(fx,   "Line Width",    opts.lineWidth);
-        // MenMen: dot shapes can be changed later from Effect Controls
+        // Rising: dot shapes can be changed later from Effect Controls
         removeStrayDropdowns(fx);
         setDropdown(fx, "Vertex Shape",  ["Square", "Circle", "Diamond"], shapeIdx(opts.anchorShape) + 1);
         setDropdown(fx, "Handle Shape",  ["Square", "Circle", "Diamond"], shapeIdx(opts.handleShape) + 1);
@@ -219,7 +219,7 @@
         var rect = contents.addProperty("ADBE Vector Shape - Rect");
         rect.property("Size").expression =
             'var s = ' + OE + '.effect("' + sizeEff + '")("Slider"); [s, s];';
-        // MenMen: the shape follows the "Vertex Shape" / "Handle Shape" menu (1 Square, 2 Circle, 3 Diamond)
+        // Rising: the shape follows the "Vertex Shape" / "Handle Shape" menu (1 Square, 2 Circle, 3 Diamond)
         var shapeEff = sizeEff.replace("Size", "Shape");
         rect.property("Roundness").expression =
             'var s = ' + OE + '.effect("' + sizeEff + '")("Slider"); ' +
@@ -589,9 +589,9 @@
     }
 
     // ══════════════════════════════════════════════════════════
-    //  MENMEN: settings from the tool dialog instead of the ScriptUI panel
+    //  RISING: settings from the tool dialog instead of the ScriptUI panel
     // ══════════════════════════════════════════════════════════
-    // MenMen: no dialog - the V2.1 panel defaults; change them in Effect Controls afterwards
+    // Rising: no dialog - the V2.1 panel defaults; change them in Effect Controls afterwards
     function getSettings() {
         return {
             anchorSize   : 20,

@@ -46,7 +46,7 @@
         MMW.addEffect(limb, "ADBE Checkbox Control", "Flip");
 
         pathProp(limb).expression =
-            "// MenMen Limb\n" +
+            "// Rising Limb\n" +
             "var A=thisComp.layer(" + MMW.quote(a.name) + "), B=thisComp.layer(" + MMW.quote(b.name) + ");\n" +
             "var p0=fromComp(A.toComp(A.anchorPoint)), p2=fromComp(B.toComp(B.anchorPoint));\n" +
             "var len=effect(\"Length\")(1), flip=effect(\"Flip\")(1);\n" +

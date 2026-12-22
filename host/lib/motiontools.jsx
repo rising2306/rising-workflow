@@ -159,10 +159,10 @@
     // Selected layers always face a target: the last selected layer, or a new "Stare Target" null.
     // The layer's own Rotation is kept as an offset. Shift: remove.
     T.stare = function (o) {
-        var c = MMW.comp(), s = MMW.selLayers(c), i, tag = "// MenMen Stare";
+        var c = MMW.comp(), s = MMW.selLayers(c), i, tag = "// Rising Stare";
         if (o.shift) {
             var n0 = 0;
-            for (i = 0; i < s.length; i++) if (s[i].transform.rotation.expression.indexOf(tag) === 0) { s[i].transform.rotation.expression = ""; n0++; }
+            for (i = 0; i < s.length; i++) if (MMW.tagged(s[i].transform.rotation.expression, tag)) { s[i].transform.rotation.expression = ""; n0++; }
             return "Removed Stare from " + n0 + " layer(s).";
         }
         var target, layers = [];
@@ -182,12 +182,12 @@
 
     // Selected layers orbit around a new "Orbit Center" null (speed in degrees per second). Shift: remove.
     T.orbit = function (o) {
-        var c = MMW.comp(), s = MMW.selLayers(c), i, tag = "// MenMen Orbit";
+        var c = MMW.comp(), s = MMW.selLayers(c), i, tag = "// Rising Orbit";
         if (o.shift) {
             var n0 = 0;
             for (i = 0; i < s.length; i++) {
-                if (s[i].transform.position.expression.indexOf(tag) === 0) { s[i].transform.position.expression = ""; n0++; }
-                if (s[i].transform.rotation.expression.indexOf(tag) === 0) s[i].transform.rotation.expression = "";
+                if (MMW.tagged(s[i].transform.position.expression, tag)) { s[i].transform.position.expression = ""; n0++; }
+                if (MMW.tagged(s[i].transform.rotation.expression, tag)) s[i].transform.rotation.expression = "";
             }
             return "Removed Orbit from " + n0 + " layer(s).";
         }
@@ -204,7 +204,7 @@
                 "var a=degreesToRadians(C.effect(\"Speed (deg/s)\")(1)*(time-inPoint)), dx=value[0]-c[0], dy=value[1]-c[1];\n" +
                 "var p=[c[0]+dx*Math.cos(a)-dy*Math.sin(a), c[1]+dx*Math.sin(a)+dy*Math.cos(a)];\n" +
                 "value.length>2?[p[0],p[1],value[2]]:p;";
-            L.transform.rotation.expression = "// MenMen Orbit\nvar C=thisComp.layer(" + q(ctr.name) + ");\n" +
+            L.transform.rotation.expression = "// Rising Orbit\nvar C=thisComp.layer(" + q(ctr.name) + ");\n" +
                 "C.effect(\"Face Center\")(1)==1 ? value + C.effect(\"Speed (deg/s)\")(1)*(time-inPoint) : value;";
             n++;
         }

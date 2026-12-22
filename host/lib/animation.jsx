@@ -205,7 +205,7 @@
 
     // ---------------- Elastic ----------------
     function elasticExpr(amp, freq, decay) {
-        return "// MenMen Elastic\nvar amp=" + amp + ", freq=" + freq + ", decay=" + decay + ";\n" + VEC_HELPERS +
+        return "// Rising Elastic\nvar amp=" + amp + ", freq=" + freq + ", decay=" + decay + ";\n" + VEC_HELPERS +
             "if(n>0 && time>key(n).time){var t=time-key(n).time;var v=velocityAtTime(key(n).time-thisComp.frameDuration/10);\n" +
             "mmwAdd(value, mmwMul(v, amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t)));}else{value;}";
     }
@@ -215,7 +215,7 @@
 
     // ---------------- Bounce ----------------
     function bounceExpr(elastic, gravity, maxB) {
-        return "// MenMen Bounce\nvar e=" + elastic + ", g=" + gravity + ", nMax=" + maxB + ";\n" + VEC_HELPERS +
+        return "// Rising Bounce\nvar e=" + elastic + ", g=" + gravity + ", nMax=" + maxB + ";\n" + VEC_HELPERS +
             "if(n>0 && time>key(n).time){var t=time-key(n).time;var v=mmwMul(velocityAtTime(key(n).time-.001),-e);var vl=mmwLen(v);\n" +
             "var vu=(value instanceof Array)?(vl>0?mmwMul(v,1/vl):mmwMul(v,0)):(v<0?-1:1);\n" +
             "var tCur=0,seg=2*vl/g,tNext=seg,nb=1;\n" +

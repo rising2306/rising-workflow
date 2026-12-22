@@ -1,4 +1,4 @@
-// MenMen Workflow - ExtendScript entry point (ES3).
+// Rising Workflow - ExtendScript entry point (ES3).
 // Panels call MMW.load(<extension path>) on startup to load the modules in host/lib.
 //
 // MMW lives on $.global (no `var`): this file is also evaluated with $.evalFile from inside a

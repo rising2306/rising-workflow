@@ -7,10 +7,10 @@
   var SYNC = 'com.menmen.workflow.sync';
   var SLOTS = ['com.menmen.workflow.panel1', 'com.menmen.workflow.panel2', 'com.menmen.workflow.panel3', 'com.menmen.workflow.panel4'];
 
-  var TOOLS_NAME = 'MenMen Tools', TOOLS_SLOT = 'com.menmen.workflow.panel1';
+  var TOOLS_NAME = 'Rising Tools', TOOLS_SLOT = 'com.menmen.workflow.panel1';
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
 
-  // Default contents of MenMen Tools (Panel 1, Layout view): slim rows, inline widgets, one-click tools.
+  // Default contents of Rising Tools (Panel 1, Layout view): slim rows, inline widgets, one-click tools.
   // Also used for new quick panels and for "Reset to default".
   function quickItems() {
     var it = function (tool, w, h) { var o = { id: uid(), type: 'tool', tool: tool }; if (w) { o.w = w; o.h = h; } return o; };
@@ -39,7 +39,7 @@
           { id: uid(), type: 'effect', label: 'Gaussian Blur', effect: 'ADBE Gaussian Blur 2' }
         ] }
       },
-      upOrder: ['up1'],  // user panels only - MenMen Tools ('quick') is listed on its own
+      upOrder: ['up1'],  // user panels only - Rising Tools ('quick') is listed on its own
       hidden: {},        // { catId: [toolId,...] } - tools hidden in category panels
       params: {},        // { toolId: {...} } - last used parameters
       slots: { 'com.menmen.workflow.panel1': { kind: 'user', id: 'quick', view: 'layout' } },  // { extId: { kind, id, view: 'list'|'grid'|'layout' } }
@@ -72,7 +72,7 @@
     if (!s.userPanels.quick) s.userPanels.quick = { id: 'quick', name: TOOLS_NAME, items: quickItems(), fixed: true };
     var tp = s.userPanels.quick;
     tp.fixed = true;
-    if (!tp.name || tp.name === 'Quick Panel') tp.name = TOOLS_NAME;
+    if (!tp.name || tp.name === 'Quick Panel' || tp.name === 'MenMen Tools') tp.name = TOOLS_NAME;
     if (!s.rowsAdded) {  // older settings: add the slim rows (disk cache, add layer, align) once
       var has = function (tool) { return tp.items.some(function (x) { return x.type === 'tool' && x.tool === tool; }); };
       var after = 0;

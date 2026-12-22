@@ -1,24 +1,26 @@
-# MenMen Workflow
+# Rising Workflow
 
 An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets and expressions together in **one main panel plus dockable sub panels** to speed up motion design work.
 
-## Features (v1.0.16)
+Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
+
+## Features (v1.0.17)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
 ### Interface: 1 main panel + 4 sub panels
-- **MenMen Workflow** (main panel, `Window ▸ Extensions ▸ MenMen Workflow`) is a compact vertical bar with:
+- **Rising Workflow** (main panel, `Window ▸ Extensions ▸ Rising Workflow`) is a compact vertical bar with:
   - a **tool search** field (↑ ↓ to move, Enter to run, Esc to clear),
   - a **Favorites** strip (click ☆ next to a tool to pin it),
   - **12 tool categories** plus **Scripts** (your own script library): click a category to open its tool menu,
   - **User panels** (your own panels) and **Add New Item**.
   - When the panel is short and wide, it switches to a horizontal icon-only bar.
-- **Dock**: in the menu of a category or user panel, click the Dock icon to open it in **MenMen Panel 1–4** (sub panels that dock like any AE panel).
+- **Dock**: in the menu of a category or user panel, click the Dock icon to open it in **Rising Panel 1–4** (sub panels that dock like any AE panel).
 - **Sub panels** show one category or one user panel, as a list or a grid.
   - Category panels: hide the tools you don't use; "Unhide all" brings them back temporarily.
   - User panels: drag to reorder, right-click to edit / delete items.
-- **Layout view / Quick Panel**: sub panels can also show a compact grid of square cells (like a classic tool palette). Widgets work inline (the full Graph Editor across the top, Copy/Paste keys with a "N keys copied" readout, 3×3 anchor grid, Stagger with Num / Step and align / down / up / random); other tools are icon tiles. In edit mode, drag cells to reorder and drag the corner to resize (or right-click ▸ Size). A ready-made **Quick Panel** opens in MenMen Panel 1; create more with ☰ ▸ New quick panel.
-- **User panels** can hold: MenMen tools, Expressions, Scriptlets (ExtendScript), Script files (.jsx/.jsxbin), Presets (.ffx), Effects, Menu Commands, Dividers.
+- **Layout view / Quick Panel**: sub panels can also show a compact grid of square cells (like a classic tool palette). Widgets work inline (the full Graph Editor across the top, Copy/Paste keys with a "N keys copied" readout, 3×3 anchor grid, Stagger with Num / Step and align / down / up / random); other tools are icon tiles. In edit mode, drag cells to reorder and drag the corner to resize (or right-click ▸ Size). A ready-made **Quick Panel** opens in Rising Panel 1; create more with ☰ ▸ New quick panel.
+- **User panels** can hold: Rising tools, Expressions, Scriptlets (ExtendScript), Script files (.jsx/.jsxbin), Presets (.ffx), Effects, Menu Commands, Dividers.
 - **Tools with parameters** open a small form that remembers the last values. **Widgets** (Keyframe Assistant, Easing Presets, Easings Manager, Offset Layers, Set Anchor Point) open in a dialog.
 - **Responsive**: below ~220px wide secondary labels hide; below ~130px the main panel becomes an icon column (search expands on click); short panels hide the help bar; Layout cells always fill the panel width; dialogs and the speed graph shrink to fit.
 - **Diagnostics…** (☰ menu) checks the CEP ↔ ExtendScript connection step by step and gives a copyable report.
@@ -54,8 +56,8 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - **Spot Blur** (spot.Blur setup): `spot.Blur` adjustment layer with **Compound Blur** reading `blur.Map`: a white solid with one feathered round mask per spot (white = sharp) whose masks follow the guides by expression. Compound Blur has to see the masks, which needs its *Effects & Masks* option - scripts cannot set it, so `blur.Map` is a precomp (its *Source* includes the masks), or a masked solid in the same comp when `presets/Compound Blur (Effects & Masks).ffx` exists (see presets/README.md). Drag the `spot.Blur_01…` guide circles; `spot.Blur_Controller` holds Blur Amount, Spot Size, Feather, Invert and Show Spot Guides. Helper layers are shy and the comp hides shy layers.
 - **Audio to Precomps** (Universal Audio style): the selected audio layers are copied into every precomp inside the current comp, at any depth, as **locked guide layers with audio on** (`♪ <name>`), shifted to play in sync. You hear the music while working inside a precomp; guide layers are never rendered from a parent comp, so nothing doubles. Run it again to replace the copies (new precomps get them too). Alt = also every other comp in the project; Shift = remove all shared audio. Precomps with time remap/stretch are skipped.
 
-### MenMen Tools (Panel 1)
-`Window ▸ Extensions ▸ MenMen Tools` is the main tool panel, kept apart from user panels (its own row in the main panel; right-click ▸ **Reset to default layout**). Default layout, top to bottom:
+### Rising Tools (Panel 1)
+`Window ▸ Extensions ▸ Rising Tools` is the main tool panel, kept apart from user panels (its own row in the main panel; right-click ▸ **Reset to default layout**). Default layout, top to bottom:
 - **Contact**: Facebook / Instagram / Behance of the author (opens in the browser).
 - **Disk cache** meter (% of the max size set in Preferences ▸ Media & Disk Cache; click to refresh) + **Purge** (all memory caches; Alt = also empty the disk cache, AE asks to confirm).
 - **Graph Editor** (full), **Quick Access** (10 most used tools).
@@ -64,15 +66,15 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - **Split** row: the first box shows **By: Line / Word / Char** (pick with the three buttons); select a point text layer and click **Split** to get one layer per line / word / character, each exactly where it was (anchor centered; Alt = anchor on the baseline). The original is hidden. Paragraph (box) text must be converted to point text first.
 - Easings copy/paste, Offset Layers, anchor grid and one-click tools.
 
-### MenMen Timer (separate panel)
-`Window ▸ Extensions ▸ MenMen Timer` (or ☰ ▸ Open Timer) is its own panel with:
+### Rising Timer (separate panel)
+`Window ▸ Extensions ▸ Rising Timer` (or ☰ ▸ Open Timer) is its own panel with:
 - **Pomodoro**: Pomodoro / Short Break / Long Break phases, Start / Pause / Resume, Reset, Skip, a progress bar and the pomodoro count. After a pomodoro comes a short break, and every *Long Break interval* pomodoros a long break.
 - **Countdown**: type minutes : seconds (or pick 1 / 5 / 10 / 15 / 30 / 60 min), Start / Pause, Reset.
 - **Setting** (gear): Time (minutes) for Pomodoro / Short Break / Long Break, **Auto Start Breaks**, **Auto Start Pomodoros**, **Long Break interval**.
-- A short chime and a flashing clock when time is up. The timer runs on real time, so it stays right if the panel is closed and reopened (a phase that ended meanwhile is completed). Space = start / pause. Follows the AE panel color and the MenMen accent / AE native look.
+- A short chime and a flashing clock when time is up. The timer runs on real time, so it stays right if the panel is closed and reopened (a phase that ended meanwhile is completed). Space = start / pause. Follows the AE panel color and the Rising accent / AE native look.
 
 ### Export PNG / GIF
-- **Export PNG** (View ▸ Export PNG, also in MenMen Tools): saves the frame shown in the viewer at comp resolution; asks where to save (Alt = reveal the folder).
+- **Export PNG** (View ▸ Export PNG, also in Rising Tools): saves the frame shown in the viewer at comp resolution; asks where to save (Alt = reveal the folder).
 - **Export GIF** (View ▸ Export GIF): renders the work area (or whole comp) and encodes it in the panel with an encoder tuned for small files:
   - one global palette from **Xiaolin Wu's color quantizer** (sampled across all frames);
   - **inter-frame delta**: pixels that did not change (within *Tolerance*) become transparent, so LZW compresses them to almost nothing;
@@ -83,16 +85,16 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - On a test animation the delta encoding is 10-38x smaller than writing full frames, and matches or beats ffmpeg's palettegen/paletteuse (diff mode) at the same settings.
 
 ### Depth Map (Depth Anything V2)
-- **Depth Map** (View ▸ Depth Map, also in MenMen Tools): select one layer, choose **First frame**, **Current frame** or **Whole layer**, then **Generate**. The depth map (near = white, far = black; *Invert* flips it) is imported right above the layer, into the project folder *MenMen Depth*.
+- **Depth Map** (View ▸ Depth Map, also in Rising Tools): select one layer, choose **First frame**, **Current frame** or **Whole layer**, then **Generate**. The depth map (near = white, far = black; *Invert* flips it) is imported right above the layer, into the project folder *Rising Depth*.
   - Footage and precomp layers: the layer's source is rendered at full source size and the depth layer is parented to the layer, so it follows its animation exactly. Text, shape and solid layers: the comp is rendered with only that layer soloed.
   - Whole layer gives a PNG sequence at the comp frame rate, starting where the layer starts; a single frame gives a still as long as the layer.
   - Runs on this computer with **Depth Anything V2 Small** (Apache-2.0) and ONNX Runtime Web (MIT, client/lib). The model downloads once to `<userData>/MenMenWorkflow/depth`: **Fast** (8-bit, 27 MB) or **Best** (32-bit, 99 MB). *Detail* sets the model input (364 / 518 / 742 px on the short side): lower is faster.
   - Speed is a few seconds per frame on the CPU. For a whole layer several model workers run on different cores at once (up to 4; 2 with the Best model), about 3x faster on a 4-core machine. The dialog shows each step and the time left, and Cancel stops at once. Video maps ease their black/white range from frame to frame to limit flicker.
-  - Files: PNGs in *MenMen Depth* next to the saved project (Desktop when unsaved).
+  - Files: PNGs in *Rising Depth* next to the saved project (Desktop when unsaved).
 
 ### Updates
-- **Update** button (arrow, right of the Contact icons in MenMen Tools). A few seconds after After Effects starts, one panel checks GitHub (`version.json` on the main branch); when a newer version exists the button gets a dot and a dialog asks **Later** / **Update now**. The button also checks on demand.
-- Update now downloads the main branch zip and copies it over the installed extension folder (macOS: curl + ditto, Windows: PowerShell + robocopy). The folder is mirrored: files the new version no longer has are deleted, except in `library/` (your scripts) and `presets/` (your presets), which only receive new files. Settings (userData) and `Documents/MenMen Workflow/Scripts` are outside the extension and untouched. A git checkout is updated with `git pull --ff-only`. The panels reload afterwards; restart After Effects if something looks off.
+- **Update** button (arrow, right of the Contact icons in Rising Tools). A few seconds after After Effects starts, one panel checks GitHub (`version.json` on the main branch); when a newer version exists the button gets a dot and a dialog asks **Later** / **Update now**. The button also checks on demand.
+- Update now downloads the main branch zip and copies it over the installed extension folder (macOS: curl + ditto, Windows: PowerShell + robocopy). The folder is mirrored: files the new version no longer has are deleted, except in `library/` (your scripts) and `presets/` (your presets), which only receive new files. Settings (userData) and `Documents/Rising Workflow/Scripts` are outside the extension and untouched. A git checkout is updated with `git pull --ff-only`. The panels reload afterwards; restart After Effects if something looks off.
 - An extension installed for all users (read-only folder): on Windows the update asks for administrator permission (UAC prompt); on macOS reinstall it in the user extensions folder.
 - **Publishing an update:** push the changes to main, then raise `version` in `version.json` (and list the changes in `notes`). Users are only offered a version higher than theirs.
 
@@ -102,12 +104,12 @@ Settings ▸ Appearance ▸ **AE native look**: every icon becomes AE's neutral 
 ### Quick Access
 The Quick Panel has a **Quick Access** area under the Graph Editor that fills itself with your **10 most used tools** (by run count, then most recent). Every run counts: clicks in any panel, search, favorites, widgets. Tiles reorder after you move the mouse away, so they never jump under the cursor. Right-click a tile: **Pin to this panel** / **Remove from Quick Access**; right-click the area: **Reset usage counts** / **Delete this area**. Add it to any user panel with Add New Item ▸ Quick Access. Tools already shown as inline widgets in that panel are left out.
 
-### Main panel + Panel 1 + MenMen Bar
-Opening either the main panel (**MenMen Workflow**) or **MenMen Tools** opens the other one too (Settings ▸ Panels to turn it off).
-**Icons only**: the button next to ☰ (or ☰ ▸ Icons only) switches to **MenMen Bar**, a separate panel that is just the icon column. Its manifest limits it to 34-52 px wide, so the frame is only as wide as the icons (an extension cannot resize a docked frame itself). The same button in the bar switches back to the full panel with names. The first time, dock the bar where you want it; After Effects remembers the place. It is also in `Window ▸ Extensions ▸ MenMen Bar`.
+### Main panel + Panel 1 + Rising Bar
+Opening either the main panel (**Rising Workflow**) or **Rising Tools** opens the other one too (Settings ▸ Panels to turn it off).
+**Icons only**: the button next to ☰ (or ☰ ▸ Icons only) switches to **Rising Bar**, a separate panel that is just the icon column. Its manifest limits it to 34-52 px wide, so the frame is only as wide as the icons (an extension cannot resize a docked frame itself). The same button in the bar switches back to the full panel with names. The first time, dock the bar where you want it; After Effects remembers the place. It is also in `Window ▸ Extensions ▸ Rising Bar`.
 
 ### Graph Editor
-Easing ▸ **Graph Editor** (also full width at the top of MenMen Tools) edits one ease between two keyframes.
+Easing ▸ **Graph Editor** (also full width at the top of Rising Tools) edits one ease between two keyframes.
 - **Value** view: the bezier value curve with its two handles. Grab a handle (no jump) or click the graph to move the nearest one; pull it past the top/bottom for overshoot (the view grows). Shift = lock axis, Ctrl/Cmd = fine, Alt or **Link** = mirrored handles, soft snap to flat ease; arrows nudge, Tab switches handle.
 - **Speed** view: AE-style speed curve with both keys on the baseline and no handles: **drag the curve itself** - sideways moves the speed peak, up/down makes the ease stronger/softer (a drag here makes the curve a pure ease). Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
 - Speed view drags use **pointer lock** (an unlimited drag: the cursor is hidden and never leaves the panel, however far the mouse travels; release ends it). Each move adds its own delta, so after hitting 0 % / 100 % reversing responds at once. Where pointer lock is not available, the drag continues anywhere in the panel and ends when the pointer leaves it.
@@ -124,7 +126,7 @@ One `Metronome` null drives the beat tools (BPM, Beats per Bar, Start Time, Mode
 - **Beat Counter**: a text layer showing `BAR n  BEAT m`.
 
 ### Script library
-Every `.jsx`, `.jsxbin` and `.ffx` file in `library/` (inside the extension) or in `Documents/MenMen Workflow/Scripts` appears in the **Scripts** category. Scripts can be favorited, searched, docked and added to user panels like built-in tools; `.ffx` presets are applied to the selected layers. Use the folder and refresh icons in the Scripts header after adding files. **New script from code** (+ in the Scripts header, or the main menu) saves a pasted script as a `.jsx` there; right-click it to edit or delete it. Files in `library/` are git-ignored so third-party scripts are not published with this repo.
+Every `.jsx`, `.jsxbin` and `.ffx` file in `library/` (inside the extension) or in `Documents/Rising Workflow/Scripts` appears in the **Scripts** category. Scripts can be favorited, searched, docked and added to user panels like built-in tools; `.ffx` presets are applied to the selected layers. Use the folder and refresh icons in the Scripts header after adding files. **New script from code** (+ in the Scripts header, or the main menu) saves a pasted script as a `.jsx` there; right-click it to edit or delete it. Files in `library/` are git-ignored so third-party scripts are not published with this repo.
 
 Expression-driven tools add sliders so you can tweak them later (Wiggle Freq/Amp, Spin, Fade, Counter…). Hold **Alt / Shift / Ctrl** while clicking for alternate modes; the small A/S/C letters next to a tool name show which modes it has.
 
@@ -141,7 +143,7 @@ Expression-driven tools add sliders so you can tweak them later (Wiggle Freq/Amp
      powershell -ExecutionPolicy Bypass -File scripts\install-dev-win.ps1
      ```
    The script enables `PlayerDebugMode` (allows unsigned extensions) and links the project folder into `CEP/extensions`.
-3. Restart After Effects → `Window ▸ Extensions ▸ MenMen Workflow` (main panel). `MenMen Tools` opens with it; extra sub panels are under `MenMen Panel 2–4`, and `MenMen Timer` is the Pomodoro / Countdown panel.
+3. Restart After Effects → `Window ▸ Extensions ▸ Rising Workflow` (main panel). `Rising Tools` opens with it; extra sub panels are under `Rising Panel 2–4`, and `Rising Timer` is the Pomodoro / Countdown panel.
 4. Debugging: open Chrome at `http://localhost:8090` (main panel); sub panels 1–4 use ports 8091–8094 (see `.debug`).
 5. After editing files in `host/`: menu ☰ ▸ **Reload host scripts**. After editing `client/`: close and reopen the panel (or press F5 in DevTools).
 
@@ -188,11 +190,11 @@ scripts/               dev install scripts
 Use [ZXPSignCmd](https://github.com/Adobe-CEP/CEP-Resources/tree/master/ZXPSignCMD):
 
 ```bash
-ZXPSignCmd -selfSignedCert VN HN MenMen "MenMen Workflow" <password> cert.p12
+ZXPSignCmd -selfSignedCert VN HN Rising "Rising Workflow" <password> cert.p12
 ```
 
 ```bash
-ZXPSignCmd -sign menmen-workflow dist/MenMenWorkflow.zxp cert.p12 <password> -tsa http://timestamp.digicert.com
+ZXPSignCmd -sign rising-workflow dist/RisingWorkflow.zxp cert.p12 <password> -tsa http://timestamp.digicert.com
 ```
 
 (Run from the project's parent folder. Never commit the `.p12` file.)

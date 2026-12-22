@@ -16,7 +16,7 @@
 
     function proxyFolder() {
         var base = app.project.file ? app.project.file.parent : Folder.desktop;
-        var f = new Folder(base.fsName + "/MenMen Proxies");
+        var f = new Folder(base.fsName + "/Rising Proxies");
         if (!f.exists) f.create();
         return f;
     }

@@ -7,7 +7,7 @@
     function safe(s) { return String(s).replace(/[\\\/:*?"<>|]/g, "_"); }
     function defaultDir() {
         var base = app.project.file ? app.project.file.parent : Folder.desktop;
-        var f = new Folder(base.fsName + "/MenMen Export");
+        var f = new Folder(base.fsName + "/Rising Export");
         if (!f.exists) f.create();
         return f;
     }
@@ -42,7 +42,7 @@
         ].join(",") + "}";
     };
 
-    // Current frame -> PNG (comp resolution). o.path from the panel's save dialog, else MenMen Export folder.
+    // Current frame -> PNG (comp resolution). o.path from the panel's save dialog, else Rising Export folder.
     T.exportPng = function (o) {
         var c = MMW.comp();
         var file = o.path ? new File(o.path) : new File(defaultDir().fsName + "/" + safe(c.name) + "_f" + Math.round(c.time * c.frameRate) + ".png");
@@ -71,7 +71,7 @@
 
     T.removeFolder = function (o) {
         var d = new Folder(o.dir);
-        var ours = d.name.indexOf("MenMenGIF_") === 0 || d.name.indexOf("MenMenDepth_") === 0 || (d.parent && d.parent.name === "MenMen Depth");
+        var ours = d.name.indexOf("RisingGIF_") === 0 || d.name.indexOf("RisingDepth_") === 0 || (d.parent && d.parent.name === "Rising Depth");
         if (!d.exists || !ours) return "skip";  // only our temp / output folders
         var f = d.getFiles();
         for (var i = 0; i < f.length; i++) f[i].remove();

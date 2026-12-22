@@ -1,4 +1,4 @@
-/* timer.js - MenMen Timer panel: Pomodoro + Countdown.
+/* timer.js - Rising Timer panel: Pomodoro + Countdown.
  * Time is kept as an end timestamp, so the timer stays right when the panel is closed / reopened
  * or AE is busy. State and settings live in localStorage (this panel only). */
 (function () {
@@ -262,7 +262,7 @@
     document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', esc); close(); } });
   }
 
-  // ---------------- theme: AE panel color + the MenMen accent / native look ----------------
+  // ---------------- theme: AE panel color + the Rising accent / native look ----------------
   function theme() {
     var r = document.documentElement.style, env = B.hostEnv(), t = {};
     try {

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.menmen.workflow" ExtensionBundleVersion="1.0.16" ExtensionBundleName="MenMen Workflow"
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.menmen.workflow" ExtensionBundleVersion="1.0.17" ExtensionBundleName="Rising Workflow"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.menmen.workflow.main" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.panel1" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.panel2" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.panel3" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.panel4" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.timer" Version="1.0.16" />
-    <Extension Id="com.menmen.workflow.bar" Version="1.0.16" />
+    <Extension Id="com.menmen.workflow.main" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.panel1" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.panel2" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.panel3" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.panel4" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.timer" Version="1.0.17" />
+    <Extension Id="com.menmen.workflow.bar" Version="1.0.17" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -32,7 +32,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Workflow</Menu>
+          <Menu>Rising Workflow</Menu>
           <Geometry>
             <Size><Height>560</Height><Width>190</Width></Size>
             <MinSize><Height>40</Height><Width>40</Width></MinSize>
@@ -49,7 +49,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Tools</Menu>
+          <Menu>Rising Tools</Menu>
           <Geometry>
             <Size><Height>360</Height><Width>300</Width></Size>
             <MinSize><Height>80</Height><Width>80</Width></MinSize>
@@ -66,7 +66,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Panel 2</Menu>
+          <Menu>Rising Panel 2</Menu>
           <Geometry>
             <Size><Height>360</Height><Width>300</Width></Size>
             <MinSize><Height>80</Height><Width>80</Width></MinSize>
@@ -83,7 +83,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Panel 3</Menu>
+          <Menu>Rising Panel 3</Menu>
           <Geometry>
             <Size><Height>360</Height><Width>300</Width></Size>
             <MinSize><Height>80</Height><Width>80</Width></MinSize>
@@ -100,7 +100,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Panel 4</Menu>
+          <Menu>Rising Panel 4</Menu>
           <Geometry>
             <Size><Height>360</Height><Width>300</Width></Size>
             <MinSize><Height>80</Height><Width>80</Width></MinSize>
@@ -116,7 +116,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Timer</Menu>
+          <Menu>Rising Timer</Menu>
           <Geometry>
             <Size><Height>340</Height><Width>260</Width></Size>
             <MinSize><Height>90</Height><Width>140</Width></MinSize>
@@ -124,7 +124,7 @@
         </UI>
       </DispatchInfo>
     </Extension>
-    <!-- MenMen Bar: the tool icons as a single column. MaxSize keeps the frame as narrow as the icons. -->
+    <!-- Rising Bar: the tool icons as a single column. MaxSize keeps the frame as narrow as the icons. -->
     <Extension Id="com.menmen.workflow.bar">
       <DispatchInfo>
         <Resources>
@@ -134,7 +134,7 @@
         <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>MenMen Bar</Menu>
+          <Menu>Rising Bar</Menu>
           <Geometry>
             <Size><Height>600</Height><Width>44</Width></Size>
             <MinSize><Height>80</Height><Width>34</Width></MinSize>

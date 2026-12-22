@@ -29,9 +29,9 @@
     };
 
     // ---------- Script library ----------
-    // Folders scanned for .jsx / .jsxbin / .ffx files: <extension>/library and ~/Documents/MenMen Workflow/Scripts
+    // Folders scanned for .jsx / .jsxbin / .ffx files: <extension>/library and ~/Documents/Rising Workflow/Scripts
     MMW.libraryFolders = function (root) {
-        return [new Folder(root + "/library"), new Folder(Folder.myDocuments.fsName + "/MenMen Workflow/Scripts")];
+        return [new Folder(root + "/library"), new Folder(Folder.myDocuments.fsName + "/Rising Workflow/Scripts")];
     };
     // o.root: extension path. Returns a JSON array [{name, path, src}].
     // Cached per AE session: the folders are listed again only when one of them changed
@@ -67,6 +67,6 @@
 
     // Info for the About dialog.
     T.hostInfo = function () {
-        return "After Effects " + app.version + " | MenMen host " + MMW.VERSION;
+        return "After Effects " + app.version + " | Rising host " + MMW.VERSION;
     };
 })();

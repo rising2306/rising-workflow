@@ -5,14 +5,14 @@
 //  - other layers (text, shapes, solids...): the comp is rendered with only that layer soloed.
 (function () {
     var T = MMW.tools;
-    var TEMP = "__MenMen Depth (temp)";
+    var TEMP = "__Rising Depth (temp)";
 
     function q(s) { return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ") + '"'; }
     function safe(s) { return String(s).replace(/[\\\/:*?"<>|]/g, "_").replace(/^\s+|\s+$/g, "").slice(0, 60) || "Layer"; }
     function slash(p) { return p.replace(/\\/g, "/"); }
     function outDir() {
         var base = app.project.file ? app.project.file.parent : Folder.desktop;
-        var f = new Folder(base.fsName + "/MenMen Depth");
+        var f = new Folder(base.fsName + "/Rising Depth");
         if (!f.exists) f.create();
         return f;
     }
@@ -138,9 +138,9 @@
         var root = app.project.rootFolder;
         for (var i = 1; i <= root.numItems; i++) {
             var it = root.item(i);
-            if (it instanceof FolderItem && it.name === "MenMen Depth") return it;
+            if (it instanceof FolderItem && (it.name === "Rising Depth" || it.name === "MenMen Depth")) return it;
         }
-        return app.project.items.addFolder("MenMen Depth");
+        return app.project.items.addFolder("Rising Depth");
     }
 
     // Imports o.dir/depth_00000.png (a still, or a PNG sequence with o.seq) right above the layer.

@@ -140,7 +140,7 @@
             var names = [];
             for (var q = 0; q < nulls.length; q++) names.push(MMW.quote(nulls[q].name));
             target.expression =
-                "// MenMen Nulls To Point\nvar ns=[" + names.join(",") + "];var pts=[];\n" +
+                "// Rising Nulls To Point\nvar ns=[" + names.join(",") + "];var pts=[];\n" +
                 "for(var i=0;i<ns.length;i++){var n=thisComp.layer(ns[i]);pts.push(fromComp(n.toComp(n.anchorPoint)));}\n" +
                 "createPath(pts, thisProperty.inTangents(), thisProperty.outTangents(), thisProperty.isClosed());";
         }

@@ -348,7 +348,7 @@
 
   // Item types users can add to user panels
   var ITEM_TYPES = [
-    { type: 'tool', name: 'MenMen Tool', icon: 'star', desc: 'A built-in tool' },
+    { type: 'tool', name: 'Rising Tool', icon: 'star', desc: 'A built-in tool' },
     { type: 'expression', name: 'Expression', icon: 'cat-expression', desc: 'Paste an expression, applied to the selected properties' },
     { type: 'scriptlet', name: 'Scriptlet', icon: 'script', desc: 'A short ExtendScript snippet' },
     { type: 'script', name: 'Script File', icon: 'script', desc: 'File .jsx / .jsxbin' },

@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.16";
+MMW.VERSION = "1.0.17";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
@@ -18,7 +18,7 @@ MMW.run = function (id, opts) {
         try { var q = fn(opts); return "OK|" + (q === undefined || q === null ? "" : q); }
         catch (e0) { return "ERR|" + e0.message + (e0.line ? " (line " + e0.line + ")" : ""); }
     }
-    app.beginUndoGroup("MenMen: " + id);
+    app.beginUndoGroup("Rising: " + id);
     try {
         var r = fn(opts);
         return "OK|" + (r === undefined || r === null ? "" : r);
@@ -27,6 +27,14 @@ MMW.run = function (id, opts) {
     } finally {
         app.endUndoGroup();
     }
+};
+
+// Tags this tool writes in expressions and layer comments. Projects made before the rename to Rising
+// carry the same tag with "MenMen": both are recognised, so Shift / remove still works on them.
+MMW.oldTag = function (tag) { return tag.replace("Rising", "MenMen"); };
+MMW.tagged = function (s, tag) {
+    s = String(s);
+    return s.indexOf(tag) === 0 || s.indexOf(MMW.oldTag(tag)) === 0;
 };
 
 // The comp to work on. app.project.activeItem can be empty while a CEP panel has focus,

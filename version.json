@@ -1,7 +1,7 @@
 {
-  "version": "1.0.16",
-  "date": "2026-11-29",
+  "version": "1.0.17",
+  "date": "2026-12-22",
   "notes": [
-    "Text Box: shape type, lock size, fill, stroke (distance, dash), four margins and scale / anchor / offset / skew in the box's Effect Controls"
+    "Renamed to Rising Workflow: panels, menus, files and effects now say Rising. Your settings, panel positions and older projects keep working"
   ]
 }

@@ -391,7 +391,7 @@
       busy = true; cancel = false; go.textContent = 'Cancel'; result.innerHTML = '';
       root.classList.add('busy');
       // frames go next to the output (not the system temp folder, which AE and the panel may see differently on macOS)
-      var stamp = Date.now(), tmp = info.dir ? info.dir + '/MenMenDepth_' + stamp : '';
+      var stamp = Date.now(), tmp = info.dir ? info.dir + '/RisingDepth_' + stamp : '';
       var out = info.dir ? info.dir + '/' + info.safe + '_' + stamp : '';
       var short = DETAIL[d.detail], invert = !!d.invert, sess, prev = null, done = 0, t0 = Date.now(), preview = [];
       var ids = { compId: info.compId, index: info.index, kind: info.kind }, tempId = 0, prepped = false;

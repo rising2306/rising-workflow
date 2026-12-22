@@ -634,7 +634,7 @@
   };
 
   // ---------- Compact versions for Layout panels ----------
-  W.sequencerCompact = function (d, ctx) { return W.sequencer(d, ctx); };  // same layout in MenMen Tools
+  W.sequencerCompact = function (d, ctx) { return W.sequencer(d, ctx); };  // same layout in Rising Tools
 
   // ---------- Align / Distribute ----------
   // icons drawn like After Effects' Align panel: a 1 px guide line and solid layer bars
@@ -679,7 +679,7 @@
   };
 
 
-  // ---------- Slim rows for MenMen Tools (one full-width line each) ----------
+  // ---------- Slim rows for Rising Tools (one full-width line each) ----------
   // Labels show when the row is wide enough, otherwise icons only (title = name).
   function autoCompact(root, minW) {
     var fit = function () { var w = root.clientWidth; if (w) root.classList.toggle('icons', w < minW); };

@@ -192,7 +192,7 @@
       }
       busy = true; cancel = false; go.textContent = 'Cancel'; result.innerHTML = '';
       var base = out ? out.replace(/[\\/][^\\/]*$/, '') : (comp.dir || comp.temp);
-      var dir = base ? base + '/MenMenGIF_' + Date.now() : '', frames = [], i = 0, asked = {}, t0 = Date.now();
+      var dir = base ? base + '/RisingGIF_' + Date.now() : '', frames = [], i = 0, asked = {}, t0 = Date.now();
       // AE renders one frame per call; the next frame is already asked for while the panel reads this one
       var ask = function (k) {
         if (k >= p.n || asked[k]) return;

@@ -1,6 +1,14 @@
 # Changelog
 
-All notable changes to MenMen Workflow. Versions follow `version.json`; the **Update** button in MenMen Tools offers a new version to everyone once `version` there is raised.
+All notable changes to Rising Workflow. Versions follow `version.json`; the **Update** button in Rising Tools offers a new version to everyone once `version` there is raised.
+
+---
+
+## 1.0.17 – Rising Workflow
+
+**Changed**
+- The extension is now called **Rising Workflow**: panel names, menus, dialogs, output folders and generated expressions.
+- Kept as they were, so nothing is lost: the extension IDs (saved workspaces), the settings folder, and the old tags in projects made before the rename.
 
 ---
 
@@ -40,7 +48,7 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 **Added**
 - **New script from code**: paste a script, give it a name, and it becomes a tool in **Scripts**. Open it with the **+** button in the Scripts header or from the main menu.
-  - It is saved as a `.jsx` in `Documents/MenMen Workflow/Scripts` (UTF-8, so Vietnamese comments are fine).
+  - It is saved as a `.jsx` in `Documents/Rising Workflow/Scripts` (UTF-8, so Vietnamese comments are fine).
   - Like any script there, it can be starred, searched and added to your panels.
   - **Right-click** a pasted script in Scripts to **Edit code…** (rename it too) or **Delete script**.
 - The *Scriptlet* item type (Add New Item) is still there for short snippets that live only inside one panel.
@@ -53,7 +61,7 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 ## 1.0.11 – Snap on / off when editing a layout
 
 **Added**
-- **Editing MenMen Tools** (or any user panel in Layout view) has a **Snap** button next to the Edit button.
+- **Editing Rising Tools** (or any user panel in Layout view) has a **Snap** button next to the Edit button.
   - **Snap on** (default): tools pack together. Dropping one on another moves it before that one, as before.
   - **Snap off**: every tool keeps its own place on the grid. Drag it onto any empty cells and it stays there, gaps included. A dashed box shows where it will land; cells that are already taken are refused.
 - Turning Snap off keeps the layout as it is on screen. Turning it back on packs the tools in their on-screen order.
@@ -79,7 +87,7 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 ## 1.0.7 – Add Solid with its own Solid Settings
 
 **Fixed**
-- **Add > Solid** created a solid in the Project panel only: not in the comp, and not at the comp size. While a MenMen panel has the focus, After Effects runs *Layer > New > Solid* for the Project panel.
+- **Add > Solid** created a solid in the Project panel only: not in the comp, and not at the comp size. While a Rising panel has the focus, After Effects runs *Layer > New > Solid* for the Project panel.
 - Clicking **Solid** now opens the plugin's own **Solid Settings**. The solid is added to the active comp, at its center and above the selected layer.
   - **Name**.
   - **Width / Height**: the comp size by default, plus a *Make Comp Size* button.
@@ -98,8 +106,8 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 ## 1.0.5 – The main panel no longer opens by itself
 
 **Changed**
-- **MenMen Tools** no longer opens the main **MenMen Workflow** panel when After Effects starts. Open the main panel from `Window > Extensions > MenMen Workflow` when you need it.
-- Opening the main panel still opens MenMen Tools. A setting turns this off.
+- **Rising Tools** no longer opens the main **Rising Workflow** panel when After Effects starts. Open the main panel from `Window > Extensions > Rising Workflow` when you need it.
+- Opening the main panel still opens Rising Tools. A setting turns this off.
 - After Effects reopens a panel that was open when you quit. Close the main panel once and it stays closed.
 
 ## 1.0.4 – Add Solid message
@@ -141,16 +149,16 @@ Numbered 1.0.0 so that installs on 0.7–0.9 are offered this version.
 **Changed**
 - The plugin is back to the **0.6.4** feature set.
   - FX Search, its floating window and global shortcut, and the Quick Access merge from 0.7.2 are removed.
-  - **MenMen Panel 2–4** are back.
+  - **Rising Panel 2–4** are back.
   - **Restart After Effects** after updating.
 - If you used FX Search's *Apply shortcut to After Effects* in 0.9.0:
-  - delete `MenMen FX Search.jsx` from After Effects' Scripts folder;
-  - to restore your keyboard shortcuts, use the `…Shortcuts.txt.menmen-backup` file next to After Effects' shortcut file.
+  - delete `Rising FX Search.jsx` from After Effects' Scripts folder;
+  - to restore your keyboard shortcuts, use the `…Shortcuts.txt.rising-backup` file next to After Effects' shortcut file.
 
 ### Easier to read one-line rows
 
 **Changed**
-- **MenMen Tools**: the Add, Align, Distribute and Split rows have a little more space between them.
+- **Rising Tools**: the Add, Align, Distribute and Split rows have a little more space between them.
 - The *To:* switch and the *Distribute:* label have the same width, so the icon rows line up.
 - The Split row starts with the label **Split text by:**; the lit button (Line / Word / Char) shows the choice. It used to read *By: Word*.
 
@@ -273,19 +281,19 @@ Numbered 1.0.0 so that installs on 0.7–0.9 are offered this version.
 ## 0.4.15 – Align icons like After Effects
 
 **Changed**
-- **Align / Distribute icons** in MenMen Tools (and in Align & Distribute) are drawn like After Effects' Align panel: a thin guide line plus solid layer bars, easier to read at small sizes.
+- **Align / Distribute icons** in Rising Tools (and in Align & Distribute) are drawn like After Effects' Align panel: a thin guide line plus solid layer bars, easier to read at small sizes.
 
 ## 0.4.14 – Distribute row
 
 **Added**
-- **MenMen Tools**: a **Distribute** row under the Align row with After Effects' six *Distribute Layers* buttons:
+- **Rising Tools**: a **Distribute** row under the Align row with After Effects' six *Distribute Layers* buttons:
   - top edges, vertical centers, bottom edges,
   - left edges, horizontal centers, right edges.
 - Select 3 or more layers: the first and last layer stay in place and the chosen edge or center of the others is spaced evenly between them.
-- Existing MenMen Tools layouts get the row once, right under Align.
+- Existing Rising Tools layouts get the row once, right under Align.
 
 **Changed**
-- **MenMen Tools**: the Graph Editor no longer shows the row of preset curves (still in the expanded Graph Editor).
+- **Rising Tools**: the Graph Editor no longer shows the row of preset curves (still in the expanded Graph Editor).
 - **Path Visualizer**: shorter tool description.
 
 ## 0.4.13 – Path Visualizer runs at once
@@ -314,7 +322,7 @@ Numbered 1.0.0 so that installs on 0.7–0.9 are offered this version.
 ## 0.4.10 – Path Visualizer: original V2.1 code
 
 **Changed**
-- **Path Visualizer** now runs the original *Path Visualizer V2.1* code by Sheikh Sohel, unchanged. Only its ScriptUI panel is replaced by the MenMen tool dialog: vertex, handle and line colors, sizes and shapes.
+- **Path Visualizer** now runs the original *Path Visualizer V2.1* code by Sheikh Sohel, unchanged. Only its ScriptUI panel is replaced by the Rising tool dialog: vertex, handle and line colors, sizes and shapes.
   - Click = **Create Path**, Alt = **Update Path**, Shift = **Cleanup All Paths**.
   - The `PATH_OVERLAY_` layers and Effect Controls are the same as in the standalone script.
 - The rewrite from 0.4.9 is removed.
@@ -406,11 +414,11 @@ Numbered 1.0.0 so that installs on 0.7–0.9 are offered this version.
 ## 0.4.0 – Updates and Depth Map
 
 **Added**
-- **Update button** in the Contact row of MenMen Tools.
+- **Update button** in the Contact row of Rising Tools.
   - When After Effects starts, one panel checks GitHub for a newer version. If there is one, it asks **Later / Update now** and lists what changed.
   - The button also checks on demand.
   - Updating downloads the latest version and copies it over the installed extension. Files are only added or replaced, so these are kept:
-    - your scripts in `library/` and `Documents/MenMen Workflow/Scripts`,
+    - your scripts in `library/` and `Documents/Rising Workflow/Scripts`,
     - your settings,
     - downloaded depth models.
   - A git checkout is updated with `git pull --ff-only`.
@@ -424,7 +432,7 @@ Numbered 1.0.0 so that installs on 0.7–0.9 are offered this version.
   - The depth map is imported **right above the layer**:
     - **footage / precomp layers**: parented to the layer so it follows its animation;
     - **text / shape layers**: the comp is rendered with that layer soloed.
-  - Files are saved in a `MenMen Depth` folder next to the project (Desktop if the project is unsaved) and appear in a *MenMen Depth* folder in the Project panel.
+  - Files are saved in a `Rising Depth` folder next to the project (Desktop if the project is unsaved) and appear in a *Rising Depth* folder in the Project panel.
 - **Timer**: the Pomodoro loop keeps its rhythm.
   - Each phase starts exactly when the previous one ends.
   - Phases that ended while the panel was hidden or closed are caught up.

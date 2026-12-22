@@ -25,7 +25,7 @@
     // Layers near the controller are affected (inside Radius = full, fades out over Falloff).
     // o.mode: "opacity" | "scale" | "position" | "rotation" | "color"
     // Alt: new controller. Shift: remove the effect of this mode from the selected layers.
-    var AREA_TAG = "// MenMen Area Effector";
+    var AREA_TAG = "// Rising Area Effector";
 
     // Field Shape (dropdown on the controller): 1 Circle, 2 Ring.
     // The field lives in the controller's own space, so rotating / scaling the controller turns / stretches it.
@@ -101,7 +101,7 @@
             "if(C.effect(\"Invert Field\")(1)==1) f=1-f;\n";
     }
 
-    var GUIDE_TAG = "MenMen Field 3";  // guides with another tag are drawn again
+    var GUIDE_TAG = "Rising Field 3";  // guides with another tag are drawn again
     // path of one guide edge: level 0 = edge of the full-effect area, 1 = end of the falloff; side A / B
     // (rings and bands have two edges per level)
     function guidePathExpr(ctrlName, level, sideB) {
@@ -118,7 +118,7 @@
         for (i = 1; i <= c.numLayers; i++) {
             var old = c.layer(i);
             if (old.name !== name) continue;
-            if (old.comment === GUIDE_TAG) return;
+            if (old.comment === GUIDE_TAG || old.comment === MMW.oldTag(GUIDE_TAG)) return;
             old.locked = false; old.remove();  // a guide from before Field Shape: drawn again
             break;
         }
@@ -208,7 +208,7 @@
                 var props = mode === "rotation" ? [L.transform.rotation] : [L.transform.property(
                     { opacity: "ADBE Opacity", scale: "ADBE Scale", position: "ADBE Position" }[mode])];
                 for (var p = 0; p < props.length; p++) {
-                    if (props[p] && props[p].expression.indexOf(AREA_TAG) === 0) { props[p].expression = ""; removed++; }
+                    if (props[p] && MMW.tagged(props[p].expression, AREA_TAG)) { props[p].expression = ""; removed++; }
                 }
             }
             return "Removed the " + mode + " effect from " + removed + " layer(s).";
@@ -331,7 +331,7 @@
     function selectorExpr(ctrlName, pts, colorOnly) {
         var a = [];
         for (var i = 0; i < pts.length; i++) a.push("[" + pts[i][0] + "," + pts[i][1] + "]");
-        return "// MenMen Area Text Effector - character centers measured by the tool (run it again after editing the text)\n" +
+        return "// Rising Area Text Effector - character centers measured by the tool (run it again after editing the text)\n" +
             "var C=thisComp.layer(" + q(ctrlName) + ");\n" +
             "var P=[" + a.join(",") + "];\n" +
             "var p=P[Math.min(textIndex,P.length)-1]||[0,0];\n" +
@@ -588,13 +588,13 @@
     // (The audio layers themselves are copied - a nested audio *comp* as a guide layer stayed silent.)
     // Running it again replaces the copies. Alt: also every other comp in the project (starting at 0).
     // Shift: remove everything it added.
-    var AUDIO_TAG = "MenMen Audio";
+    var AUDIO_TAG = "Rising Audio";
 
     function removeTagged(comp) {
         var n = 0;
         for (var k = comp.numLayers; k >= 1; k--) {
             var L = comp.layer(k);
-            if (L.comment === AUDIO_TAG) { L.locked = false; L.remove(); n++; }
+            if (L.comment === AUDIO_TAG || L.comment === MMW.oldTag(AUDIO_TAG)) { L.locked = false; L.remove(); n++; }
         }
         return n;
     }
@@ -623,7 +623,7 @@
         var gone = [];
         for (var i = 1; i <= app.project.numItems; i++) {
             var it = app.project.item(i);
-            if (it instanceof CompItem && String(it.comment).indexOf(AUDIO_TAG + ":") === 0) gone.push(it);
+            if (it instanceof CompItem && MMW.tagged(it.comment, AUDIO_TAG + ":")) gone.push(it);
         }
         for (var k = 0; k < gone.length; k++) gone[k].remove();
         return gone.length;
@@ -635,13 +635,13 @@
             var removed = 0;
             for (i = 1; i <= app.project.numItems; i++) {
                 var it = app.project.item(i);
-                if (it instanceof CompItem && String(it.comment).indexOf(AUDIO_TAG + ":") !== 0) removed += removeTagged(it);
+                if (it instanceof CompItem && !MMW.tagged(it.comment, AUDIO_TAG + ":")) removed += removeTagged(it);
             }
             var oldComps = removeOldAudioComps();
             return "Removed " + removed + " audio layer(s)" + (oldComps ? " and " + oldComps + " old audio comp(s)" : "") + ".";
         }
         var c = MMW.comp(), sel = c.selectedLayers, audio = [];
-        for (i = 0; i < sel.length; i++) if (sel[i] instanceof AVLayer && sel[i].hasAudio && sel[i].comment !== AUDIO_TAG) audio.push(sel[i]);
+        for (i = 0; i < sel.length; i++) if (sel[i] instanceof AVLayer && sel[i].hasAudio && sel[i].comment !== AUDIO_TAG && sel[i].comment !== MMW.oldTag(AUDIO_TAG)) audio.push(sel[i]);
         if (!audio.length) MMW.fail("Select the audio layer(s) to share (in the main comp).");
         audio = MMW.sortByIndex(audio);
 
@@ -652,9 +652,9 @@
             if (depth > 20) return;
             for (var l = 1; l <= comp.numLayers; l++) {
                 var P = comp.layer(l);
-                if (!(P.source instanceof CompItem) || P.comment === AUDIO_TAG) continue;
+                if (!(P.source instanceof CompItem) || P.comment === AUDIO_TAG || P.comment === MMW.oldTag(AUDIO_TAG)) continue;
                 var sub = P.source;
-                if (String(sub.comment).indexOf(AUDIO_TAG + ":") === 0) continue;
+                if (MMW.tagged(sub.comment, AUDIO_TAG + ":")) continue;
                 if (P.timeRemapEnabled || Math.abs(P.stretch - 100) > 0.001) { skipped.push(sub.name + " (time remap/stretch)"); continue; }
                 if (visited[sub.id]) { skipped.push(sub.name + " (used more than once: synced to its first use)"); continue; }
                 visited[sub.id] = true;
@@ -667,7 +667,7 @@
         if (o.alt) {
             for (i = 1; i <= app.project.numItems; i++) {
                 var cc = app.project.item(i);
-                if (!(cc instanceof CompItem) || visited[cc.id] || String(cc.comment).indexOf(AUDIO_TAG + ":") === 0) continue;
+                if (!(cc instanceof CompItem) || visited[cc.id] || MMW.tagged(cc.comment, AUDIO_TAG + ":")) continue;
                 visited[cc.id] = true;
                 added += placeAudio(cc, audio, 0); comps++;
             }
@@ -728,7 +728,7 @@
     }
     MMW.metronome = metronome;
 
-    var BEAT_TAG = "// MenMen Beat Switch";
+    var BEAT_TAG = "// Rising Beat Switch";
     var M_REF = "thisComp.layer(\"Metronome\")";
     var BEAT_CORE =
         "var M=" + M_REF + ";\n" +
@@ -741,7 +741,7 @@
         for (i = 0; i < sel.length; i++) if (sel[i].name !== "Metronome" && !(sel[i] instanceof CameraLayer) && !(sel[i] instanceof LightLayer)) layers.push(sel[i]);
         if (o.shift) {
             var r = 0;
-            for (i = 0; i < layers.length; i++) if (layers[i].transform.opacity.expression.indexOf(BEAT_TAG) === 0) { layers[i].transform.opacity.expression = ""; r++; }
+            for (i = 0; i < layers.length; i++) if (MMW.tagged(layers[i].transform.opacity.expression, BEAT_TAG)) { layers[i].transform.opacity.expression = ""; r++; }
             return "Removed beat switching from " + r + " layer(s).";
         }
         if (layers.length < 2) MMW.fail("Select at least 2 layers to switch between.");

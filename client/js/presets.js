@@ -1,16 +1,16 @@
-/* presets.js - Layout presets for user panels (MenMen Tools or your own panels).
- * "Save layout as preset…" writes the panel's items (place and size of every tool) to a .menmen-layout.json
- * file - by default in Google Drive (My Drive/MenMen Workflow/Layouts), so it is backed up - together with
+/* presets.js - Layout presets for user panels (Rising Tools or your own panels).
+ * "Save layout as preset…" writes the panel's items (place and size of every tool) to a .rising-layout.json
+ * file - by default in Google Drive (My Drive/Rising Workflow/Layouts), so it is backed up - together with
  * the code of the script / .ffx files its items run, so the layout still works after a reinstall or on
  * another computer. "Load layout preset…" puts a preset back: it first saves the current layout as
  * "_Before loading …" in the same folder (the last 10 are kept), then files that are missing on this
- * computer are written to Documents/MenMen Workflow/Layout Scripts/<preset>/ (scripts from the Scripts
- * category to Documents/MenMen Workflow/Scripts) and the items point there. Existing files are never
+ * computer are written to Documents/Rising Workflow/Layout Scripts/<preset>/ (scripts from the Scripts
+ * category to Documents/Rising Workflow/Scripts) and the items point there. Existing files are never
  * overwritten. In the browser preview the files live in localStorage. */
 (function () {
   var B = window.Bridge, S = window.Store, T = window.Tools, U = window.UI;
   var el = U.el, esc = U.esc;
-  var EXT = '.menmen-layout.json', AUTO = '_Before loading - ', KEEP_AUTO = 10;
+  var EXT = '.rising-layout.json', AUTO = '_Before loading - ', KEEP_AUTO = 10;
   var WIN = navigator.platform.indexOf('Win') === 0;
   var cfs = window.cep && window.cep.fs;
 
@@ -88,9 +88,9 @@
   }
   function docs() { return (B.systemPath('myDocuments') || '').replace(/\\/g, '/'); }
   // Google Drive for desktop: macOS ~/Library/CloudStorage/GoogleDrive-<account>/My Drive, Windows G:\My Drive.
-  // Without it: Documents/MenMen Workflow/Layouts.
+  // Without it: Documents/Rising Workflow/Layouts.
   function suggestedFolder() {
-    if (!cfs) return '/Preview/My Drive/MenMen Workflow/Layouts';
+    if (!cfs) return '/Preview/My Drive/Rising Workflow/Layouts';
     var drive = null;
     if (WIN) { if (FS.isDir('G:/My Drive')) drive = 'G:/My Drive'; }
     else {
@@ -100,7 +100,7 @@
         return false;
       });
     }
-    return (drive || docs()) + '/MenMen Workflow/Layouts';
+    return (drive || docs()) + '/Rising Workflow/Layouts';
   }
   function folder() { return cfg().folder || suggestedFolder(); }
   // shown in dialogs: "Google Drive/My Drive/…" instead of the CloudStorage path (which holds the account e-mail)
@@ -153,7 +153,7 @@
       else missing.push(k);
     });
     return {
-      type: 'menmen-layout', format: 1, name: name, auto: !!auto, savedAt: new Date().toISOString(),
+      type: 'rising-layout', format: 1, name: name, auto: !!auto, savedAt: new Date().toISOString(),
       plugin: window.Updater ? window.Updater.local() : '',
       panel: {
         name: u.name, free: !!u.free, items: items,
@@ -177,7 +177,7 @@
       if (n.slice(-EXT.length) !== EXT) return;
       var p = f + '/' + n, j = null;
       try { j = JSON.parse(FS.read(p)); } catch (e) { return; }
-      if (!j || j.type !== 'menmen-layout' || !j.panel || !Array.isArray(j.panel.items)) return;
+      if (!j || j.type !== 'rising-layout' || !j.panel || !Array.isArray(j.panel.items)) return;
       out.push({ path: p, file: n, data: j, t: Date.parse(j.savedAt) || 0 });
     });
     out.sort(function (a, b) { return ((a.data.auto ? 1 : 0) - (b.data.auto ? 1 : 0)) || (b.t - a.t); });
@@ -193,7 +193,7 @@
   function prepare(preset) {
     var items = JSON.parse(JSON.stringify(preset.panel.items)), files = preset.files || {};
     var res = { items: items, restored: 0, missing: 0, library: false }, done = {};
-    var libDir = docs() + '/MenMen Workflow/Scripts', ownDir = docs() + '/MenMen Workflow/Layout Scripts/' + safeName(preset.name);
+    var libDir = docs() + '/Rising Workflow/Scripts', ownDir = docs() + '/Rising Workflow/Layout Scripts/' + safeName(preset.name);
     items.forEach(function (it) {
       var k = fileKey(it);
       if (!k) return;

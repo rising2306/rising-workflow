@@ -1,4 +1,4 @@
-/* update.js - checks GitHub for a newer MenMen Workflow and installs it in place.
+/* update.js - checks GitHub for a newer Rising Workflow and installs it in place.
  * The version lives in version.json at the repo root (bump it to publish an update).
  * Install: the main branch zip is downloaded and copied over the extension folder with the system's own
  * tools (curl + ditto + rsync on macOS, PowerShell + robocopy on Windows). The extension folder is mirrored:
@@ -8,7 +8,7 @@
  * A git checkout is updated with `git pull --ff-only` instead. */
 (function () {
   var B = window.Bridge;
-  var REPO = 'rising2306/menmen-workflow', BRANCH = 'main';
+  var REPO = 'rising2306/rising-workflow', BRANCH = 'main';
   var VERSION_URL = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/version.json';
   var ZIP_URL = 'https://codeload.github.com/' + REPO + '/zip/refs/heads/' + BRANCH;
   var ROOT = (B.extPath || '').replace(/\\/g, '/');
@@ -82,7 +82,7 @@
           "if(-not $g){$g='C:\\Program Files\\Git\\cmd\\git.exe'};if(-not (Test-Path $g)){throw 'Git is not installed'};" +
           "& $g -C " + ps(dest) + " pull --ff-only 2>&1;if($LASTEXITCODE -ne 0){throw 'git pull failed'};'MMW_OK'"
         : "$ErrorActionPreference='Stop';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" +
-          "$t=Join-Path $env:TEMP ('MenMenUpdate_'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $t|Out-Null;" +
+          "$t=Join-Path $env:TEMP ('RisingUpdate_'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $t|Out-Null;" +
           "Invoke-WebRequest -UseBasicParsing -Uri " + ps(ZIP_URL) + " -OutFile (Join-Path $t 'u.zip');" +
           "Expand-Archive -LiteralPath (Join-Path $t 'u.zip') -DestinationPath (Join-Path $t 'x');" +
           "$s=(Get-ChildItem -LiteralPath (Join-Path $t 'x') -Directory|Select-Object -First 1).FullName;" +
@@ -97,7 +97,7 @@
         // shows its administrator (UAC) prompt. The elevated script writes its result to a file we read back.
         var inner = "param($r);try{$x=& {" + script + "};Set-Content -LiteralPath $r -Value ($x -join ' ')}catch{Set-Content -LiteralPath $r -Value ('ERR '+$_.Exception.Message)}";
         script = "$ErrorActionPreference='Stop';$id=[guid]::NewGuid().ToString('N');" +
-          "$f=Join-Path $env:TEMP ('MenMenUpdate_'+$id+'.ps1');$r=Join-Path $env:TEMP ('MenMenUpdate_'+$id+'.txt');" +
+          "$f=Join-Path $env:TEMP ('RisingUpdate_'+$id+'.ps1');$r=Join-Path $env:TEMP ('RisingUpdate_'+$id+'.txt');" +
           "Set-Content -LiteralPath $f -Value " + ps(inner) + " -Encoding UTF8;" +
           "try{Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',([char]34+$f+[char]34),([char]34+$r+[char]34))}" +  // [char]34 = a double quote (paths may contain spaces)
           "catch{Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue;throw 'Administrator permission was not given'};" +
@@ -109,7 +109,7 @@
     var s2 = git
       ? 'g=; for x in /usr/bin/git /opt/homebrew/bin/git /usr/local/bin/git; do [ -x "$x" ] && { g="$x"; break; }; done; ' +
         '[ -n "$g" ] || { echo "Git is not installed" >&2; exit 1; }; "$g" -C ' + sh(dest) + ' pull --ff-only 2>&1 && echo MMW_OK'
-      : 'set -e; t=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/MenMenUpdate.XXXXXX"); ' +
+      : 'set -e; t=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/RisingUpdate.XXXXXX"); ' +
         '/usr/bin/curl -fsSL --retry 2 -o "$t/u.zip" ' + sh(ZIP_URL) + '; ' +
         '/usr/bin/ditto -x -k "$t/u.zip" "$t/x"; s=$(ls -d "$t"/x/*/ | head -n 1); ' +
         // mirror: delete what the new version no longer has, but never touch library/ or presets/ files

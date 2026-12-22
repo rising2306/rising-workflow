@@ -1,4 +1,4 @@
-# Installs MenMen Workflow for development on Windows: enables PlayerDebugMode + junctions into the CEP extensions folder.
+# Installs Rising Workflow for development on Windows: enables PlayerDebugMode + junctions into the CEP extensions folder.
 # Run: powershell -ExecutionPolicy Bypass -File scripts\install-dev-win.ps1
 $ErrorActionPreference = "Stop"
 
@@ -20,4 +20,4 @@ if (Test-Path $dest) {
   New-Item -ItemType Junction -Path $dest -Target $src | Out-Null
   Write-Host "OK  Linked $src -> $dest"
 }
-Write-Host "Restart After Effects, then open Window > Extensions > MenMen Workflow"
+Write-Host "Restart After Effects, then open Window > Extensions > Rising Workflow"

@@ -1,4 +1,4 @@
-/* MenMen Timer panel (Pomodoro + Countdown). Uses the tokens of style.css. */
+/* Rising Timer panel (Pomodoro + Countdown). Uses the tokens of style.css. */
 .tm-body { overflow: auto; }
 .tm { display: flex; flex-direction: column; min-height: 100%; padding: 6px 8px 8px; gap: 6px; }
 .tm-head { display: flex; align-items: center; gap: 6px; }

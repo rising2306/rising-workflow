@@ -1,4 +1,4 @@
-/* app.js - MenMen Workflow UI.
+/* app.js - Rising Workflow UI.
  *  - Main panel (com.menmen.workflow.main): search, favorites, 12 tool categories, user panels, add items.
  *  - Sub panels (panel1..4): show one category or one user panel docked from the main panel. */
 (function () {
@@ -378,9 +378,9 @@
     var root = el('div', 'main');
     // header
     var head = el('header', 'm-head');
-    head.innerHTML = '<span class="brand">MenMen</span>';
+    head.innerHTML = '<span class="brand">Rising</span>';
     var iconMode = B.isBar || (!B.inCEP && S.data.main.iconsOnly);
-    var io = svgBtn('m-view' + (iconMode ? ' on' : ''), iconMode ? 'Show icons + names (MenMen Workflow)' : 'Icons only (MenMen Bar: a narrow icon column)',
+    var io = svgBtn('m-view' + (iconMode ? ' on' : ''), iconMode ? 'Show icons + names (Rising Workflow)' : 'Icons only (Rising Bar: a narrow icon column)',
       iconMode ? ICONS.list : ICONS.grid, toggleIconsOnly);
     head.appendChild(io);
     head.appendChild(svgBtn('m-menu', 'Menu', ICONS.menu, mainMenu));
@@ -446,14 +446,14 @@
     else fav.appendChild(el('div', 'fav-empty', '☆ Click the star next to a tool to pin it here'));
     body.appendChild(fav);
 
-    // MenMen Tools (Panel 1) - its own entry, apart from the user panels
+    // Rising Tools (Panel 1) - its own entry, apart from the user panels
     if (S.data.userPanels.quick) {
       var tr = el('button', 'm-row m-tools');
       tr.innerHTML = '<span class="mr-ico">' + T.iconSvg('quickAccess') + '</span><span class="mr-name">' + esc(S.TOOLS_NAME) + '</span><span class="mr-count">P1</span>';
       tr.title = S.TOOLS_NAME;
       tr.addEventListener('click', openTools);
       tr.addEventListener('contextmenu', function (e) { e.preventDefault(); toolsMenu(e); });
-      hoverTip(tr, '<b>' + esc(S.TOOLS_NAME) + '</b><span class="tip-desc">Your main tool panel (Window ▸ Extensions ▸ MenMen Tools) · click to open · right-click to reset the layout</span>');
+      hoverTip(tr, '<b>' + esc(S.TOOLS_NAME) + '</b><span class="tip-desc">Your main tool panel (Window ▸ Extensions ▸ Rising Tools) · click to open · right-click to reset the layout</span>');
       body.appendChild(el('nav', 'm-list')).appendChild(tr);
       body.appendChild(el('div', 'sep'));
     }
@@ -533,7 +533,7 @@
   // Icons only. The panel's frame belongs to After Effects: an extension cannot resize a docked
   // panel (resizeContent only resized the page inside the frame, so icons got clipped). The content
   // always follows the real frame width; drag the frame edge once and AE keeps it in the workspace.
-  // Icons only = switch to the MenMen Bar panel (its manifest MaxSize keeps the frame as narrow as
+  // Icons only = switch to the Rising Bar panel (its manifest MaxSize keeps the frame as narrow as
   // the icons; an extension cannot resize a docked frame itself) and close this one. The bar's
   // button switches back to the full panel. Outside AE (preview) the page just toggles its layout.
   var cep = window.__adobe_cep__;
@@ -551,7 +551,7 @@
     var r = e.currentTarget.getBoundingClientRect();
     U.menu(r.left, r.bottom + 4, [
       { label: 'Settings…', onClick: openSettings },
-      { label: B.isBar ? 'Show icons + names (MenMen Workflow)' : 'Icons only (MenMen Bar)', onClick: toggleIconsOnly },
+      { label: B.isBar ? 'Show icons + names (Rising Workflow)' : 'Icons only (Rising Bar)', onClick: toggleIconsOnly },
       { label: 'New user panel…', onClick: newUserPanel },
       { label: 'New quick panel (layout)…', onClick: newQuickPanel },
       { label: 'Add New Item…', onClick: function () { addItemDialog(null); } },
@@ -569,7 +569,7 @@
       { label: 'Restore settings…', onClick: importSettings },
       { label: 'Reload host scripts', onClick: function () { loadHost(true); } },
       { label: 'Diagnostics…', onClick: diagnostics },
-      { label: 'About MenMen Workflow', onClick: about }
+      { label: 'About Rising Workflow', onClick: about }
     ]), { minWidth: 210 });
   }
 
@@ -582,7 +582,7 @@
     var go = function (ext) {
       S.setSlot(ext, kind, id);
       openSlot(ext);
-      U.toast('Docked to MenMen Panel ' + ext.slice(-1), true);
+      U.toast('Docked to Rising Panel ' + ext.slice(-1), true);
     };
     if (found) return go(found.ext);
     // no free slot → ask which panel to replace
@@ -740,7 +740,7 @@
     var head = el('header', 'p-head');
     var title = el('button', 'p-title');
     title.innerHTML = slot ? '<span class="sh-ico">' + T.iconSvg(slot.kind === 'category' ? 'cat-' + slot.id : 'user') + '</span><span class="pt-name">' + esc(name) + '</span>'
-      : '<span class="pt-name muted">MenMen Panel ' + esc(B.panelNo) + '</span>';
+      : '<span class="pt-name muted">Rising Panel ' + esc(B.panelNo) + '</span>';
     title.insertAdjacentHTML('beforeend', '<svg class="caret" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg>');
     title.addEventListener('click', function (e) { contentPicker(e.currentTarget.getBoundingClientRect()); });
     head.appendChild(title);
@@ -771,7 +771,7 @@
     $app.appendChild(root);
 
     if (!slot) { body.appendChild(emptySub()); setTip(); return; }
-    if (slot.kind === 'user' && slot.id === 'quick') body.appendChild(contactBar());  // MenMen Tools: Contact on top
+    if (slot.kind === 'user' && slot.id === 'quick') body.appendChild(contactBar());  // Rising Tools: Contact on top
     if (slot.view === 'layout') { renderLayout(body, slot); setTip(); return; }
     var grid = slot.view === 'grid';
     var box = el('div', grid ? 'tile-grid' : 'row-list');
@@ -838,7 +838,7 @@
     });
     return box;
   }
-  // Contact row at the top of MenMen Tools: the author's Facebook / Instagram / Behance
+  // Contact row at the top of Rising Tools: the author's Facebook / Instagram / Behance
   var CONTACT = [
     ['Facebook', 'https://www.facebook.com/hoangduchaii/', '<path d="M13.5 8.5H11V7.2c0-.6.3-1 1-1h1.5V4h-2c-2 0-3 1.2-3 3v1.5H7v2.2h1.5V16H11v-5.3h2z"/>'],
     ['Instagram', 'https://www.instagram.com/___.1ah/', '<rect x="3.5" y="3.5" width="13" height="13" rx="3.5" fill="none"/><circle cx="10" cy="10" r="3" fill="none"/><circle cx="13.8" cy="6.2" r=".9"/>'],
@@ -863,7 +863,7 @@
     });
     var ver = el('span', 'cb-ver');
     ver.textContent = 'v' + (window.Updater ? Updater.local() : '');
-    hoverTip(ver, '<b>MenMen Workflow</b><span class="tip-desc">Installed version</span>');
+    hoverTip(ver, '<b>Rising Workflow</b><span class="tip-desc">Installed version</span>');
     bar.appendChild(links);
     bar.appendChild(ver);
     bar.appendChild(up);
@@ -885,9 +885,9 @@
     var body = el('div', 'up-box');
     body.innerHTML = '<div class="up-head">Version <b>' + esc(r.latest) + '</b> is available<span class="muted"> · you have ' + esc(r.current) + '</span></div>' +
       noteList(r.notes) + '<div class="up-status muted small">' + (r.git ? 'This copy is a git checkout: it is updated with git pull.' :
-      'Your own scripts (library folder, Documents/MenMen Workflow/Scripts) and settings are kept.') + '</div>' +
+      'Your own scripts (library folder, Documents/Rising Workflow/Scripts) and settings are kept.') + '</div>' +
       '<div class="up-btns"><button class="btn up-later">Later</button><button class="btn primary up-go">Update now</button></div>';
-    var dlg = U.dialog('MenMen Workflow update', body, []);
+    var dlg = U.dialog('Rising Workflow update', body, []);
     dlg.classList.add('up-dialog');
     var status = body.querySelector('.up-status'), go = body.querySelector('.up-go'), later = body.querySelector('.up-later');
     later.addEventListener('click', function () { U.close(); });
@@ -1228,7 +1228,7 @@
       toggle('AE native look (gray icons, no colored backgrounds)', 'native'),
       accent,
       el('div', 'sec', 'Panels'),
-      mainToggle('Opening the main panel also opens MenMen Tools', 'together'),
+      mainToggle('Opening the main panel also opens Rising Tools', 'together'),
       el('div', 'sec', 'Data'), data
     );
     if (S.file) form.appendChild(el('div', 'muted small', 'Settings file: ' + esc(S.file)));
@@ -1237,28 +1237,28 @@
   function exportSettings() {
     var json = S.exportJSON();
     if (B.fs.available) {
-      var p = B.fs.saveDialog('Back up MenMen settings', 'menmen-workflow-backup.json', ['json']);
+      var p = B.fs.saveDialog('Back up Rising settings', 'rising-workflow-backup.json', ['json']);
       if (p) { B.fs.write(p, json); U.toast('Backed up → ' + p, true); }
       return;
     }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    a.download = 'menmen-workflow-backup.json'; a.click();
+    a.download = 'rising-workflow-backup.json'; a.click();
   }
   function importSettings() {
     function apply(txt) {
       try { S.importJSON(txt); render(); U.toast('Settings restored', true); }
       catch (e) { U.toast('Invalid file: ' + e.message, false); }
     }
-    if (B.fs.available) { var p = B.fs.openDialog('Restore MenMen settings', ['json']); if (p) apply(B.fs.read(p)); return; }
+    if (B.fs.available) { var p = B.fs.openDialog('Restore Rising settings', ['json']); if (p) apply(B.fs.read(p)); return; }
     var i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
     i.onchange = function () { var r = new FileReader(); r.onload = function () { apply(r.result); }; r.readAsText(i.files[0]); };
     i.click();
   }
   function about() {
     var box = el('div', 'about');
-    box.innerHTML = '<h3>MenMen Workflow</h3><p class="muted">v0.3.0 · ' + T.list.length + ' tools · ' + T.CATS.length + ' categories</p>' +
-      '<p>The main panel holds every tool; MenMen Tools is Panel 1; dock categories or user panels to MenMen Panel 2–4.</p><p class="muted small" id="hostInfo">Checking host…</p>';
+    box.innerHTML = '<h3>Rising Workflow</h3><p class="muted">v0.3.0 · ' + T.list.length + ' tools · ' + T.CATS.length + ' categories</p>' +
+      '<p>The main panel holds every tool; Rising Tools is Panel 1; dock categories or user panels to Rising Panel 2–4.</p><p class="muted small" id="hostInfo">Checking host…</p>';
     U.dialog('About', box, [{ label: 'Close', primary: true }]);
     B.run('hostInfo').then(function (r) { var n = document.getElementById('hostInfo'); if (n) n.textContent = r.msg; });
   }
@@ -1276,9 +1276,9 @@
       if (notify) U.toast(list.length + ' script(s) found', true);
     });
   }
-  // ---- scripts pasted as code: saved as .jsx in Documents/MenMen Workflow/Scripts, like any script there ----
+  // ---- scripts pasted as code: saved as .jsx in Documents/Rising Workflow/Scripts, like any script there ----
   var DOCS = (B.systemPath('myDocuments') || '').replace(/\\/g, '/');
-  var USER_SCRIPTS = DOCS ? DOCS + '/MenMen Workflow/Scripts' : '';
+  var USER_SCRIPTS = DOCS ? DOCS + '/Rising Workflow/Scripts' : '';
   function isPastedScript(t) { return t.cat === 'scripts' && t.src === 'user' && /\.jsx$/i.test(t.file || '') && !!(t.opts && t.opts.path); }
   function scriptCodeDialog(t) {
     var form = el('div', 'form');
@@ -1292,7 +1292,7 @@
     ta.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); } });
     var f1 = el('label', 'field', '<span>Name</span>'); f1.appendChild(nm);
     var f2 = el('label', 'field', '<span>ExtendScript code</span>'); f2.appendChild(ta);
-    form.append(f1, f2, el('div', 'muted small', 'Saved as a .jsx in Documents/MenMen Workflow/Scripts: it shows up in Scripts, can be starred, searched and added to your panels. Right-click it there to edit or delete it.'));
+    form.append(f1, f2, el('div', 'muted small', 'Saved as a .jsx in Documents/Rising Workflow/Scripts: it shows up in Scripts, can be starred, searched and added to your panels. Right-click it there to edit or delete it.'));
     U.dialog(t ? 'Edit script' : 'New script from code', form, [{ label: 'Cancel' }, { label: t ? 'Save' : 'Add script', primary: true, onClick: function () {
       var name = nm.value.trim().replace(/[\\\/:*?"<>|]/g, '_'), code = ta.value;
       if (!name) { U.toast('Give the script a name', false); return false; }
@@ -1308,7 +1308,7 @@
     setTimeout(function () { (t ? ta : nm).focus(); }, 30);
   }
   function deleteScript(t) {
-    U.dialog('Delete "' + t.name + '"?', el('p', null, 'The file ' + esc(t.file) + ' is removed from Documents/MenMen Workflow/Scripts.'), [{ label: 'Cancel' },
+    U.dialog('Delete "' + t.name + '"?', el('p', null, 'The file ' + esc(t.file) + ' is removed from Documents/Rising Workflow/Scripts.'), [{ label: 'Cancel' },
       { label: 'Delete', danger: true, onClick: function () { B.fs.remove(t.opts.path); loadLibrary(true); } }]);
   }
   function scriptButtons() {
@@ -1321,7 +1321,7 @@
     ];
   }
   function scriptsEmpty() {
-    return el('div', 'empty', 'No scripts yet. Click + above to paste a script, or put .jsx, .jsxbin or .ffx files in Documents/MenMen Workflow/Scripts (folder icon), then click Refresh.');
+    return el('div', 'empty', 'No scripts yet. Click + above to paste a script, or put .jsx, .jsxbin or .ffx files in Documents/Rising Workflow/Scripts (folder icon), then click Refresh.');
   }
 
   // ============ diagnostics ============
@@ -1393,13 +1393,13 @@
   checkOrientation();
   render();
   loadHost();
-  // Opening the main panel also opens MenMen Tools. MenMen Tools (restored by After Effects at startup)
+  // Opening the main panel also opens Rising Tools. Rising Tools (restored by After Effects at startup)
   // no longer opens the main panel: open it from Window > Extensions when you want it.
   if (B.inCEP && S.data.main.together !== false) {
     var partner = B.isMain && !B.isBar ? S.SLOTS[0] : null;
     if (partner) setTimeout(function () { B.openPanel(partner); }, 400);
   }
-  // Updates: one panel checks GitHub a few seconds after AE starts (MenMen Tools first), the others only show the badge.
+  // Updates: one panel checks GitHub a few seconds after AE starts (Rising Tools first), the others only show the badge.
   if (B.inCEP && !B.isBar) {
     setTimeout(function () { updateNow(false); }, B.isMain ? 4000 : 2500);
     B.on('com.menmen.workflow.updated', function () { setTimeout(function () { location.reload(); }, 300); });

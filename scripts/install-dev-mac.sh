@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs MenMen Workflow for development on macOS: enables PlayerDebugMode + symlinks into the CEP extensions folder.
+# Installs Rising Workflow for development on macOS: enables PlayerDebugMode + symlinks into the CEP extensions folder.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,4 +21,4 @@ else
   ln -s "$SRC" "$DEST"
   echo "✓ Linked $SRC → $DEST"
 fi
-echo "Restart After Effects, then open Window ▸ Extensions ▸ MenMen Workflow"
+echo "Restart After Effects, then open Window ▸ Extensions ▸ Rising Workflow"

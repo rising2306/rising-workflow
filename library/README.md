@@ -1,13 +1,13 @@
 # Script library
 
-Every `.jsx`, `.jsxbin` and `.ffx` file in this folder shows up in the **Scripts** category of MenMen Workflow.
+Every `.jsx`, `.jsxbin` and `.ffx` file in this folder shows up in the **Scripts** category of Rising Workflow.
 Click one to run it (`.ffx` presets are applied to the selected layers). Scripts can be favorited, docked
 and added to user panels like any other tool.
 
-MenMen also scans your personal folder, which survives extension updates:
+Rising also scans your personal folder, which survives extension updates:
 
-- macOS: `~/Documents/MenMen Workflow/Scripts`
-- Windows: `Documents\MenMen Workflow\Scripts`
+- macOS: `~/Documents/Rising Workflow/Scripts`
+- Windows: `Documents\Rising Workflow\Scripts`
 
 After adding files, click **Refresh** in the Scripts category (or ☰ ▸ Refresh Scripts).
 
