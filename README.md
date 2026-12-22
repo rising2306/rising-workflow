@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.17)
+## Features (v1.0.18)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -20,7 +20,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - Category panels: hide the tools you don't use; "Unhide all" brings them back temporarily.
   - User panels: drag to reorder, right-click to edit / delete items.
 - **Layout view / Quick Panel**: sub panels can also show a compact grid of square cells (like a classic tool palette). Widgets work inline (the full Graph Editor across the top, Copy/Paste keys with a "N keys copied" readout, 3×3 anchor grid, Stagger with Num / Step and align / down / up / random); other tools are icon tiles. In edit mode, drag cells to reorder and drag the corner to resize (or right-click ▸ Size). A ready-made **Quick Panel** opens in Rising Panel 1; create more with ☰ ▸ New quick panel.
-- **User panels** can hold: Rising tools, Expressions, Scriptlets (ExtendScript), Script files (.jsx/.jsxbin), Presets (.ffx), Effects, Menu Commands, Dividers.
+- **User panels** can hold: Rising tools, Expressions, Scriptlets (ExtendScript), Script files (.jsx/.jsxbin), Presets (.ffx), Effects, Menu Commands, Tool Menus (one cell that opens a group of tools), Dividers.
 - **Tools with parameters** open a small form that remembers the last values. **Widgets** (Keyframe Assistant, Easing Presets, Easings Manager, Offset Layers, Set Anchor Point) open in a dialog.
 - **Responsive**: below ~220px wide secondary labels hide; below ~130px the main panel becomes an icon column (search expands on click); short panels hide the help bar; Layout cells always fill the panel width; dialogs and the speed graph shrink to fit.
 - **Diagnostics…** (☰ menu) checks the CEP ↔ ExtendScript connection step by step and gives a copyable report.

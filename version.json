@@ -1,7 +1,7 @@
 {
-  "version": "1.0.17",
+  "version": "1.0.18",
   "date": "2026-12-22",
   "notes": [
-    "Renamed to Rising Workflow: panels, menus, files and effects now say Rising. Your settings, panel positions and older projects keep working"
+    "Tool menus: one cell that opens a group of tools. Right-click a tool ▸ Move into menu"
   ]
 }

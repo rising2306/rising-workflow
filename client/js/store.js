@@ -242,6 +242,10 @@
     return u ? u.name : null;
   };
 
+  // items of a panel, with the entries of its tool menus right after each menu
+  S.flatItems = function (items) {
+    return (items || []).reduce(function (a, it) { return a.concat([it], it.type === 'menu' ? it.items || [] : []); }, []);
+  };
   S.quickItems = quickItems;
   S.TOOLS_NAME = TOOLS_NAME; S.TOOLS_SLOT = TOOLS_SLOT;
   S.panelIds = function () { return (S.data.userPanels.quick ? ['quick'] : []).concat(S.data.upOrder); };

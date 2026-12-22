@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.17";
+MMW.VERSION = "1.0.18";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 

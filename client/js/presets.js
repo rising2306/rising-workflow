@@ -138,14 +138,14 @@
   }
   function fileCount(items) {
     var seen = {}, n = 0;
-    items.forEach(function (it) { var k = fileKey(it); if (k && !seen[k]) { seen[k] = 1; n++; } });
+    S.flatItems(items).forEach(function (it) { var k = fileKey(it); if (k && !seen[k]) { seen[k] = 1; n++; } });
     return n;
   }
 
   function build(panelId, name, auto) {
     var u = S.data.userPanels[panelId], slot = S.slot(B.extId);
     var items = JSON.parse(JSON.stringify(u.items || [])), files = {}, missing = [];
-    items.forEach(function (it) {
+    S.flatItems(items).forEach(function (it) {
       var k = fileKey(it);
       if (!k || files[k] || missing.indexOf(k) >= 0) return;
       var p = filePath(it), b64 = p ? FS.readB64(p) : null;
@@ -194,7 +194,7 @@
     var items = JSON.parse(JSON.stringify(preset.panel.items)), files = preset.files || {};
     var res = { items: items, restored: 0, missing: 0, library: false }, done = {};
     var libDir = docs() + '/Rising Workflow/Scripts', ownDir = docs() + '/Rising Workflow/Layout Scripts/' + safeName(preset.name);
-    items.forEach(function (it) {
+    S.flatItems(items).forEach(function (it) {
       var k = fileKey(it);
       if (!k) return;
       var f = files[k], first = !done[k];

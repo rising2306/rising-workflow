@@ -4,6 +4,14 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.18 – Tool menus
+
+**Added**
+- **Tool Menu**: one cell of a panel that opens a group of tools. Right-click a tool ▸ *Move into menu*, or drop it on a menu while editing. Right-click a tool inside a menu to edit, move, take it out or delete it. Deleting a menu keeps its tools in the panel.
+- Layout presets and the search in the main panel include the tools inside menus.
+
+---
+
 ## 1.0.17 – Rising Workflow
 
 **Changed**

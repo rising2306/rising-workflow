@@ -87,6 +87,7 @@
   function runItem(it, e) {
     var label = itemLabel(it);
     switch (it.type) {
+      case 'menu': return openToolMenu(it, e);
       case 'tool': { var t = T.get(it.tool); return t ? runTool(t, e) : U.toast('Tool does not exist: ' + it.tool, false); }
       case 'expression': return exec('applyExpression', { code: it.code }, e, label);
       case 'scriptlet': return exec('runScriptlet', { code: it.code }, e, label);
@@ -105,14 +106,17 @@
   }
   function itemIcon(it) {
     if (it.type === 'tool') { var t = T.get(it.tool); return t ? T.toolIcon(t) : T.iconSvg('script'); }
+    if (it.type === 'menu' && it.icon) return T.iconSvg(it.icon);
     var ty = T.ITEM_TYPES.filter(function (x) { return x.type === it.type; })[0];
     return T.iconSvg(ty ? ty.icon : 'script');
   }
   function itemCat(it) {
+    if (it.type === 'menu') return it.cat || null;
     if (it.type === 'tool') { var t = T.get(it.tool); return t ? t.cat : null; }
     return null;
   }
   function itemDesc(it) {
+    if (it.type === 'menu') return (it.items || []).map(itemLabel).join(' · ') || 'Empty menu: right-click a tool ▸ Move into menu';
     if (it.type === 'tool') { var t = T.get(it.tool); return t ? t.desc : ''; }
     return { expression: 'Applies the expression to the selected properties', scriptlet: 'Runs an ExtendScript snippet', script: it.path,
       preset: it.path, effect: 'Applies the effect to the selected layers', command: 'Runs the menu command: ' + it.command }[it.type] || '';
@@ -425,8 +429,8 @@
           res.appendChild(r);
         });
       S.panelIds().forEach(function (uid) {
-        S.data.userPanels[uid].items.forEach(function (it) {
-          if (it.type === 'divider' || it.type === 'tool' || it.type === 'quickAccess') return;
+        S.flatItems(S.data.userPanels[uid].items).forEach(function (it) {
+          if (it.type === 'menu' || it.type === 'divider' || it.type === 'tool' || it.type === 'quickAccess') return;
           if (itemLabel(it).toLowerCase().indexOf(q) < 0) return;
           var n = itemNode(it, false);
           n.insertAdjacentHTML('beforeend', '<span class="ri-cat">' + esc(S.data.userPanels[uid].name) + '</span>');
@@ -632,15 +636,81 @@
     ]);
   }
   function itemMenu(upId, it, e) {
-    var u = S.data.userPanels[upId], idx = u.items.indexOf(it);
+    var u = S.data.userPanels[upId], idx = u.items.indexOf(it), into = [];
+    if (it.type !== 'menu' && it.type !== 'divider' && it.type !== 'quickAccess') {
+      u.items.forEach(function (m) {
+        if (m.type === 'menu') into.push({ label: itemLabel(m), onClick: function () { moveIntoMenu(u, it, m); } });
+      });
+      into.push({ label: 'New menu…', onClick: function () {
+        U.prompt('New menu', 'Name', 'Menu', function (v) {
+          var m = { id: S.uid(), type: 'menu', label: v, w: it.w, h: it.h, items: [] };
+          if (it.r !== undefined) { m.x = it.x; m.r = it.r; }
+          u.items.splice(u.items.indexOf(it), 0, m); moveIntoMenu(u, it, m);
+        });
+      } });
+      into.unshift({ header: 'Move into menu'});
+    }
     U.menu(e.clientX, e.clientY, [
       { header: itemLabel(it) },
       { label: 'Edit…', disabled: it.type === 'divider' || it.type === 'quickAccess', onClick: function () { itemForm(upId, it.type, it); } },
       { label: 'Move up', disabled: idx === 0, onClick: function () { u.items.splice(idx - 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } },
-      { label: 'Move down', disabled: idx === u.items.length - 1, onClick: function () { u.items.splice(idx + 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } },
+      { label: 'Move down', disabled: idx === u.items.length - 1, onClick: function () { u.items.splice(idx + 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } }
+    ].concat(into, [
       { header: 'Size in Layout view' }, { node: sizeChips(it) },
       '-',
-      { label: 'Delete', danger: true, onClick: function () { u.items.splice(idx, 1); S.save(); render(); } }
+      { label: it.type === 'menu' ? 'Delete menu (its tools stay in the panel)' : 'Delete', danger: true, onClick: function () { removeItem(u, it); } }
+    ]));
+  }
+  // Deleting a menu puts its tools back in the panel, so nothing set up by hand is lost.
+  function removeItem(u, it) {
+    var i = u.items.indexOf(it);
+    if (i < 0) return;
+    u.items.splice.apply(u.items, [i, 1].concat(it.type === 'menu' ? it.items || [] : []));
+    S.save(); render();
+  }
+
+  // ---- tool menus: one cell that opens a group of tools ({ type: 'menu', label, icon, cat, items }) ----
+  function moveIntoMenu(u, it, m) {
+    var i = u.items.indexOf(it);
+    if (i < 0 || it === m || it.type === 'menu' || it.type === 'divider' || it.type === 'quickAccess') return;
+    u.items.splice(i, 1);
+    delete it.x; delete it.r;  // its old cell is free now; taken out again, it finds a new one
+    (m.items = m.items || []).push(it);
+    S.save(); render();
+    U.toast(itemLabel(it) + ' moved into ' + itemLabel(m), true);
+  }
+  function openToolMenu(m, e) {
+    var src = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null;
+    if (!src || !src.width) src = { left: 8, top: 60, bottom: 60 };
+    var items = m.items || [], room = window.innerWidth - 24;
+    var cols = Math.max(1, Math.min(4, items.length, Math.floor(room / 82)));
+    var box = el('div', 'tool-menu');
+    box.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    box.style.width = Math.min(room, cols * 96) + 'px';
+    if (!items.length) box.appendChild(el('div', 'muted small', 'Empty. Right-click a tool in the panel ▸ Move into menu.'));
+    items.forEach(function (it, i) {
+      var n = itemNode(it, true);
+      n.title = itemLabel(it);
+      // capture: the menu closes first, then the tool runs with the same Alt / Shift / Ctrl
+      n.addEventListener('click', function () { U.close(); }, true);
+      n.addEventListener('contextmenu', function (ev) { ev.preventDefault(); ev.stopPropagation(); menuEntryMenu(m, i, ev); });
+      box.appendChild(n);
+    });
+    U.menu(src.left, src.bottom + 3, [{ header: itemLabel(m) }, { node: box }]);
+  }
+  function menuEntryMenu(m, i, e) {
+    var it = m.items[i], owner = S.panelIds().filter(function (id) { return S.data.userPanels[id].items.indexOf(m) >= 0; })[0];
+    var u = S.data.userPanels[owner];
+    if (!u) return;
+    var move = function (d) { m.items.splice(i + d, 0, m.items.splice(i, 1)[0]); S.save(); render(); };
+    U.menu(e.clientX, e.clientY, [
+      { header: itemLabel(it) },
+      { label: 'Edit…', onClick: function () { itemForm(owner, it.type, it); } },
+      { label: 'Move left', disabled: i === 0, onClick: function () { move(-1); } },
+      { label: 'Move right', disabled: i === m.items.length - 1, onClick: function () { move(1); } },
+      { label: 'Take out of ' + itemLabel(m), onClick: function () { m.items.splice(i, 1); u.items.push(it); S.save(); render(); } },
+      '-',
+      { label: 'Delete', danger: true, onClick: function () { m.items.splice(i, 1); S.save(); render(); } }
     ]);
   }
 
@@ -723,6 +793,10 @@
       try { getters.forEach(function (g) { g(); }); } catch (err) { U.toast(err.message, false); return false; }
       it.label = name.value.trim() || undefined;
       var items = S.data.userPanels[upId].items;
+      if (existing && items.indexOf(existing) < 0) {  // an entry of a tool menu
+        items.forEach(function (m) { if (m.type === 'menu' && m.items.indexOf(existing) >= 0) items = m.items; });
+      }
+      if (type === 'menu' && !it.items) it.items = [];
       if (existing) items[items.indexOf(existing)] = it; else items.push(it);
       S.save(); render();
       U.toast((existing ? 'Saved ' : 'Added ') + itemLabel(it), true);
@@ -808,7 +882,7 @@
             if (isNaN(from) || from === idx) return;
             u.items.splice(idx, 0, u.items.splice(from, 1)[0]); S.save(); render();
           });
-          var x = svgBtn('del-x', 'Delete', ICONS.close, function () { u.items.splice(idx, 1); S.save(); render(); });
+          var x = svgBtn('del-x', 'Delete', ICONS.close, function () { removeItem(u, it); });
           n.appendChild(x);
         }
         box.appendChild(n);
@@ -1072,7 +1146,8 @@
         return '<b>' + esc(itemLabel(it)) + '</b><span class="tip-desc">' + esc(itemDesc(it)) + '</span>';
       });
     }
-    if (t) catStyle(n, t.cat); else if (it.type !== 'quickAccess') n.classList.add('custom');
+    if (it.type === 'menu') n.classList.add('q-menu');
+    if (t || itemCat(it)) catStyle(n, itemCat(it)); else if (it.type !== 'quickAccess') n.classList.add('custom');
     n.dataset.w = sz[0];
     if (t && t.widget && FULL_WIDTH[t.widget]) { n.dataset.full = 1; n.classList.add('q-full'); }
     n.style.gridColumn = 'span ' + sz[0];
@@ -1087,6 +1162,16 @@
       n.classList.add('editable'); n.draggable = true;
       n.addEventListener('dragstart', function (e) { st.dragIdx = idx; e.dataTransfer.setData('text/plain', String(idx)); n.classList.add('dragging'); });
       n.addEventListener('dragend', function () { n.classList.remove('dragging'); st.dragIdx = null; });
+      if (it.type === 'menu') {  // dropping a tool on a menu puts it inside
+        n.addEventListener('dragover', function (e) { if (st.dragIdx !== idx) { e.preventDefault(); e.stopPropagation(); n.classList.add('drop'); } });
+        n.addEventListener('dragleave', function () { n.classList.remove('drop'); });
+        n.addEventListener('drop', function (e) {
+          var d = u.items[st.dragIdx];
+          if (!d || d === it) return;
+          e.preventDefault(); e.stopImmediatePropagation(); st.dragIdx = null;
+          moveIntoMenu(u, d, it);
+        });
+      }
       if (!u.free) {  // Snap on: dropping on another item puts this one before it
         n.addEventListener('dragover', function (e) { e.preventDefault(); n.classList.add('drop'); });
         n.addEventListener('dragleave', function () { n.classList.remove('drop'); });
@@ -1097,7 +1182,7 @@
           u.items.splice(idx, 0, u.items.splice(from, 1)[0]); S.save(); render();
         });
       }
-      n.appendChild(svgBtn('del-x', 'Delete', ICONS.close, function () { u.items.splice(idx, 1); S.save(); render(); }));
+      n.appendChild(svgBtn('del-x', 'Delete', ICONS.close, function () { removeItem(u, it); }));
       var rs = el('div', 'q-resize'); rs.title = 'Drag to resize';
       rs.addEventListener('mousedown', function (e) {
         e.preventDefault(); e.stopPropagation(); n.draggable = false;
