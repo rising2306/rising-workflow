@@ -210,6 +210,7 @@
     { id: 'trimLayers', name: 'Trim Layers', cat: 'layers', icon: 'trim', desc: 'Trims the Out point to the playhead.', mods: { alt: 'Trim In point', shift: 'Theo work area' } },
     { id: 'moveAnchor', name: 'Set Anchor Point', cat: 'layers', widget: 'moveAnchor', desc: 'Moves the anchor point to 9 positions without shifting the layer.', mods: { shift: 'Center cell: native command (3D)' } },
     { id: 'getColors', name: 'Collect Colors', cat: 'layers', desc: 'Collects all colors into one controller; identical colors are shared.' },
+    { id: 'getColorsDeep', name: 'Collect Colors in All Precomps', cat: 'layers', host: 'getColors', opts: { deep: true }, icon: 'palette', desc: 'Open the main comp and click: collects the colors of every layer, and of every precomp inside, into one controller. Precomps also used elsewhere change there too.' },
 
     // ---------------- Keyframes ----------------
     { id: 'clone', name: 'Clone Keys', cat: 'keyframes', desc: 'Copies the selected keyframes to the playhead.', mods: { alt: 'Select the new keys', shift: 'Reversed clone' } },

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.42",
+  "version": "1.0.43",
   "date": "2026-12-22",
   "notes": [
-    "Collect Colors fixed; it now collects text colors too"
+    "Collect Colors in All Precomps: one controller for the main comp and everything inside"
   ]
 }

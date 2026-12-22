@@ -62,8 +62,25 @@
     // ---------------- Get Colors ----------------
     // Collects every color (fill, stroke, effect color...) on the selected layers into one controller.
     // Identical colors share one Color Control (linked by expression).
+    // o.deep: every layer of the open comp and of all precomps inside it (nothing to select); the controller
+    // sits in the open comp. Plain solids get a Fill effect, since a solid's own color cannot be linked.
     T.getColors = function (o) {
-        var c = MMW.comp(), layers = MMW.selLayers(c), found = [], uniq = {}, order = [];
+        var c = MMW.comp(), layers = [], found = [], uniq = {}, count = {}, order = [], seen = {}, comps = 0;
+        function gather(comp) {
+            if (seen[comp.id]) return;
+            seen[comp.id] = true; comps++;
+            for (var a = 1; a <= comp.numLayers; a++) {
+                layers.push(comp.layer(a));
+                if (comp.layer(a).source instanceof CompItem) gather(comp.layer(a).source);
+            }
+        }
+        if (o.deep) {
+            for (var it = 1; it <= app.project.numItems; it++) {
+                var other = app.project.item(it);  // expressions find a comp by its name
+                if (other instanceof CompItem && other.name === c.name && other.id !== c.id) MMW.fail("Another comp is also named \"" + c.name + "\": rename one of them first.");
+            }
+            gather(c);
+        } else layers = MMW.selLayers(c);
         function hex(v) {
             var s = "#";
             for (var i = 0; i < 3; i++) {
@@ -74,7 +91,8 @@
         }
         function add(p, v, text) {
             var h = hex(v);
-            if (!uniq[h]) { uniq[h] = [v[0], v[1], v[2], 1]; order.push(h); }
+            if (!uniq[h]) { uniq[h] = [v[0], v[1], v[2], 1]; count[h] = 0; order.push(h); }
+            count[h]++;
             found.push({ prop: p, hex: h, text: text });
         }
         // Text color sits inside Source Text: linked with a style expression (JavaScript engine only).
@@ -93,8 +111,16 @@
             } catch (e) { /* no per-character styles in this version */ }
             add(p, d.fillColor, true);
         }
+        var relock = [];
         for (var i = 0; i < layers.length; i++) {
-            if (layers[i].locked) continue;
+            if (layers[i].nullLayer && /^Colors Controller/.test(layers[i].name)) continue;  // an earlier run's controller
+            if (layers[i].locked) {
+                if (!o.deep) continue;
+                layers[i].locked = false; relock.push(layers[i]);
+            }
+            if (o.deep && isPlainSolid(layers[i])) {
+                layers[i].property("ADBE Effect Parade").addProperty("ADBE Fill").property("ADBE Fill-0002").setValue(layers[i].source.mainSource.color.concat([1]));
+            }
             MMW.walkProps(layers[i], function (p) {
                 if (p.propertyValueType !== PropertyValueType.COLOR) return;
                 if (!p.canSetExpression || p.numKeys > 0 || p.expression !== "") return;
@@ -104,7 +130,9 @@
             });
             if (layers[i] instanceof TextLayer) addText(layers[i]);
         }
-        if (!found.length) MMW.fail("No static colors found on the selected layers.");
+        function lockBack() { for (var q = 0; q < relock.length; q++) relock[q].locked = true; }
+        if (!found.length) { lockBack(); MMW.fail("No static colors found" + (o.deep ? " in this comp." : " on the selected layers.")); }
+        order.sort(function (a, b) { return count[b] - count[a]; });  // most used first
 
         var ctrl = c.layers.addNull();
         ctrl.name = MMW.uniqueLayerName(c, "Colors Controller");
@@ -114,13 +142,18 @@
             var fx = MMW.addEffect(ctrl, "ADBE Color Control", order[k]);
             fx.property(1).setValue(uniq[order[k]]);
         }
-        var ref = "thisComp.layer(" + MMW.quote(ctrl.name) + ")";
+        var ref = (o.deep ? "comp(" + MMW.quote(c.name) + ")" : "thisComp") + ".layer(" + MMW.quote(ctrl.name) + ")";
         for (var f = 0; f < found.length; f++) {
             var link = ref + ".effect(" + MMW.quote(found[f].hex) + ")(1)";
             found[f].prop.expression = found[f].text ? "var c = " + link + ";\ntext.sourceText.style.setFillColor([c[0], c[1], c[2]]);" : link;
         }
-        return order.length + " unique color(s), linked " + found.length + " propert(ies).";
+        lockBack();
+        return order.length + " unique color(s), linked " + found.length + " propert(ies)" + (o.deep ? " in " + comps + " comp(s)." : ".");
     };
+    function isPlainSolid(L) {
+        return L instanceof AVLayer && !L.nullLayer && !L.adjustmentLayer && !!L.source && L.source.mainSource instanceof SolidSource &&
+            L.property("ADBE Effect Parade").numProperties === 0;
+    }
 
     // ---------------- Move Anchor Point ----------------
     // o.x, o.y in [0..1] - anchor position inside the content bounds (0,0 = top-left; 0.5,0.5 = center).

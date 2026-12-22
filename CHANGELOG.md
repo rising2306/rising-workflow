@@ -4,6 +4,16 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.43 – Collect Colors in All Precomps
+
+**Added**
+- **Collect Colors in All Precomps**: with the main comp open, one click links the colors of every layer and every nested precomp to one controller. Locked layers are included; plain solids get a Fill effect.
+
+**Changed**
+- Collect Colors lists the most used colors first.
+
+---
+
 ## 1.0.42 – Collect Colors fixed
 
 **Fixed**

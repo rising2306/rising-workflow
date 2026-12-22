@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.42)
+## Features (v1.0.43)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -32,7 +32,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - Back up / Restore / Reset.
 - Settings are saved to `<userData>/MenMenWorkflow/settings.json` and synced across all panels.
 
-### 151 tools in 12 categories
+### 152 tools in 12 categories
 | Category | Tools |
 |---|---|
 | Selection (23) | Select Nulls / 3D / Lights (Alt: cameras) / Precomps / Shape / Text / Audio / Guide / Adjustment, Inverse, Every Nth, Odd/Even, Above, Below, Children, Parents, Hierarchy, Random, At Frame, Matching Property, All Paths / Fills / Strokes |
@@ -153,7 +153,7 @@ Expression-driven tools add sliders so you can tweak them later (Wiggle Freq/Amp
 CSXS/manifest.xml      main panel + 4 sub panels, AE 22.0+, CSXS 9.0
 client/                panel UI (plain HTML/CSS/JS, no build step)
   js/bridge.js         evalScript, events, file system (window.__adobe_cep__ / window.cep.fs)
-  js/tools.js          12 categories + 132 tools (name, icon, description, modifiers, parameters)
+  js/tools.js          12 categories + 133 tools (name, icon, description, modifiers, parameters)
   js/store.js          favorites, user panels, sub panel slots, parameters; file storage + sync
   js/widgets.js        Keyframe Assistant, Easing Presets, Easings Manager, Offset Layers, Set Anchor
   js/ui.js             menu, dialog, toast
