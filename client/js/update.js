@@ -8,7 +8,7 @@
  * A git checkout is updated with `git pull --ff-only` instead. */
 (function () {
   var B = window.Bridge;
-  var REPO = 'hdhai03/menmen-workflow', BRANCH = 'main';
+  var REPO = 'rising2306/menmen-workflow', BRANCH = 'main';
   var VERSION_URL = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/version.json';
   var ZIP_URL = 'https://codeload.github.com/' + REPO + '/zip/refs/heads/' + BRANCH;
   var ROOT = (B.extPath || '').replace(/\\/g, '/');
