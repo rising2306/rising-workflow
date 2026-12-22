@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.21 – Fade, glow and trim icons
+
+**Added**
+- New icons for items: fade in, fade out, glow, trim forward, trim backward.
+
+---
+
 ## 1.0.20 – Scale icons
 
 **Added**
