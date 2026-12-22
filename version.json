@@ -1,7 +1,8 @@
 {
-  "version": "1.0.27",
+  "version": "1.0.28",
   "date": "2026-12-22",
   "notes": [
-    "Scripts can tell they run inside the tool's undo group (True Clone: one undo step per run)"
+    "Graph Editor, Speed view: smoother drag",
+    "Scripts can react to Alt / Shift / Ctrl + click"
   ]
 }

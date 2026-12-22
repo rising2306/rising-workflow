@@ -130,7 +130,7 @@
     if (t.params) h += '<span class="tip-mod muted">· opens a parameter form</span>';
     return h;
   }
-  function setTip(html) { if ($tip) $tip.innerHTML = html || defaultTip(); }
+  function setTip(html) { if ($tip && !document.body.classList.contains('ge-dragging')) $tip.innerHTML = html || defaultTip(); }
   function defaultTip() {
     if (!st.hostOk && B.inCEP) return '<span class="tip-err">Host not loaded: ' + esc(st.hostMsg) + '</span>';
     if (!B.inCEP) return '<span class="tip-desc">Preview mode (outside After Effects) – tools are simulated</span>';

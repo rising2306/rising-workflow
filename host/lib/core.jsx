@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.27";
+MMW.VERSION = "1.0.28";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
@@ -21,6 +21,7 @@ MMW.run = function (id, opts) {
     // Scripts can read MMW.inUndo: opening their own undo group inside this one makes AE merge undo steps
     app.beginUndoGroup("Rising: " + id);
     MMW.inUndo = true;
+    MMW.callOpts = opts;  // so a script can react to Alt / Shift / Ctrl + click
     try {
         var r = fn(opts);
         return "OK|" + (r === undefined || r === null ? "" : r);

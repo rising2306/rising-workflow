@@ -27,11 +27,27 @@
     }
     return out;
   }
-  function speedRange(samples, extra) {
+  // Samples with the exact peak added: with plain samples the peak falls between two of them, and the
+  // whole graph (scaled to its peak) shakes while the curve is dragged.
+  function peakSamples(x1, y1, x2, y2) {
+    var n = 120, out = speedSamples(x1, y1, x2, y2, n), m = 0;
+    for (var i = 1; i <= n; i++) if (out[i][1] > out[m][1]) m = i;
+    if (m === 0 || m === n) return out;
+    var at = function (t) {
+      var u = 1 - t, dx = 3 * u * u * x1 + 6 * u * t * (x2 - x1) + 3 * t * t * (1 - x2), dy = 3 * u * u * y1 + 6 * u * t * (y2 - y1) + 3 * t * t * (1 - y2);
+      return [3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t, dx > 1e-6 ? Math.min(50, dy / dx) : 50];
+    };
+    var a = (m - 1) / n, b = (m + 1) / n;
+    for (var k = 0; k < 24; k++) { var p = a + (b - a) / 3, q = b - (b - a) / 3; if (at(p)[1] < at(q)[1]) a = p; else b = q; }
+    var top = at((a + b) / 2);
+    if (top[1] >= out[m][1]) out.splice(top[0] < out[m][0] ? m : m + 1, 0, top);
+    return out;
+  }
+  function speedRange(samples, extra, cap) {
     var lo = 0, hi = 1;
     samples.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
     (extra || []).forEach(function (v) { hi = Math.max(hi, v); });
-    hi = Math.min(hi, 12);
+    hi = Math.min(hi, cap || 12);
     return { lo: lo, hi: hi * 1.12 + 0.05 };
   }
   // Path through the samples, clamped to the visible speed range.
@@ -84,6 +100,7 @@
     var box = el('div', 'ge-graph'), svgHost = el('div', 'ge-svg'), tip = el('div', 'ge-tip');
     box.append(svgHost, tip);
     box.tabIndex = 0;
+    var shown = null, shownAt = 0;  // speed view: the curve on screen, gliding towards d.bz
     var W_ = 300, H_ = 180, PX = 14, PY = 12, range = null, drag = null, MID = 0.04;
 
     // ---- curve helpers: influences o (out) / i (in) in 0..1, speeds kept from the curve ----
@@ -99,11 +116,11 @@
       if (d.view === 'speed') sp = [0, 0];  // speed view: keys always at speed 0 (pure ease)
       d.bz = [o, o * sp[0], 1 - i, 1 - i * sp[1]];
     }
-    function computeRange() {
-      var b = d.bz;
+    function computeRange(b, samples) {
       if (d.view === 'value') return { lo: Math.min(-0.15, b[1] - 0.12, b[3] - 0.12), hi: Math.max(1.15, b[1] + 0.12, b[3] + 0.12) };
-      var sp = speedOf();
-      return speedRange(speedSamples(b[0], b[1], b[2], b[3]), [sp[0], sp[1]]);
+      var sr = speedRange(samples, speedOf(b), 50);
+      sr.hi = (sr.hi - 0.05) * 1.03;  // peak always at the same height
+      return sr;
     }
     function map(x, v) { return [PX + x * (W_ - 2 * PX), H_ - PY - (v - range.lo) / (range.hi - range.lo) * (H_ - 2 * PY)]; }
     function bezPath(b) {
@@ -124,7 +141,7 @@
       if (i === 0) { b[0] = clamp(x, 0, 1); b[1] = v; } else { b[2] = clamp(x, 0, 1); b[3] = v; }
       if (mirror) { if (i === 0) { b[2] = 1 - b[0]; b[3] = 1 - b[1]; } else { b[0] = 1 - b[2]; b[1] = 1 - b[3]; } }
     }
-    function local(e) { var r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    function local(e) { var r = (drag && drag.rect) || box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     function nearest(p) {
       var k = knobs(), d0 = Math.hypot(p[0] - k[0][0], p[1] - k[0][1]), d1 = Math.hypot(p[0] - k[1][0], p[1] - k[1][1]);
       return { i: d0 <= d1 ? 0 : 1, dist: Math.min(d0, d1) };
@@ -132,21 +149,40 @@
 
     // ---- drawing ----
     // during a drag, many mouse events can arrive per frame (1000 Hz mice): draw once per frame
-    var drawQueued = false;
+    var drawQueued = false, live = null;
     function drawSoon() {
       if (drawQueued) return;
       drawQueued = true;
-      requestAnimationFrame(function () { drawQueued = false; draw(); });
+      requestAnimationFrame(function (now) {
+        drawQueued = false;
+        if (shown) {  // glide: evens out coarse mouse events and the step at the middle strip
+          var k = 1 - Math.exp(-Math.min(50, Math.max(8, now - shownAt)) / 28), far = 0;
+          shownAt = now;
+          for (var i = 0; i < 4; i++) { shown[i] += (d.bz[i] - shown[i]) * k; far = Math.max(far, Math.abs(d.bz[i] - shown[i])); }
+          if (far < 0.001) shown = null;
+        }
+        draw();
+        if (shown) drawSoon();
+      });
     }
     function draw() {
-      var r = box.getBoundingClientRect();
-      W_ = Math.max(80, Math.round(r.width) || 300); H_ = Math.max(50, Math.round(r.height) || 180);
-      PX = W_ < 160 ? 8 : 14; PY = H_ < 100 ? 7 : 12;
-      if (!range || !(drag && drag.handle)) range = computeRange();  // handle drags keep (and grow) the view
-      var b = d.bz, svg = '<svg width="' + W_ + '" height="' + H_ + '" viewBox="0 0 ' + W_ + ' ' + H_ + '">', gx = '';
+      if (d.view !== 'speed') shown = null;
+      if (!drag && !shown) {
+        var r = box.getBoundingClientRect();
+        W_ = Math.max(80, Math.round(r.width) || 300); H_ = Math.max(50, Math.round(r.height) || 180);
+        PX = W_ < 160 ? 8 : 14; PY = H_ < 100 ? 7 : 12;
+      }
+      var b = shown || d.bz, samples = d.view === 'speed' ? peakSamples(b[0], b[1], b[2], b[3]) : null;
+      if (!range || !(drag && drag.handle)) range = computeRange(b, samples);  // handle drags keep (and grow) the view
+      if (samples && live && live.w === W_ && live.h === H_ && live.lo === range.lo && live.curve.parentNode) {  // same graph: move the lines, build nothing
+        live.curve.setAttribute('d', pathOf(samples, map, range));
+        live.avg.setAttribute('d', 'M0 ' + map(0, 1)[1] + 'H' + W_);
+        return drawInfo();
+      }
+      live = null;
+      var svg = '<svg width="' + W_ + '" height="' + H_ + '" viewBox="0 0 ' + W_ + ' ' + H_ + '">', gx = '';
       for (var q = 1; q < 4; q++) { var gp = map(q / 4, 0)[0]; gx += 'M' + gp.toFixed(1) + ' 0V' + H_; }
       svg += '<path class="ge-gridl" d="' + gx + '"/>';
-      var f = infl(), sp = speedOf();
       if (d.view === 'value') {
         var p0 = map(0, 0), p3 = map(1, 1), c1 = map(b[0], b[1]), c2 = map(b[2], b[3]), k = knobs();
         svg += '<rect class="ge-unit" x="' + p0[0] + '" y="' + p3[1] + '" width="' + (p3[0] - p0[0]) + '" height="' + (p0[1] - p3[1]) + '"/>';
@@ -162,21 +198,27 @@
         var base = map(0, 0), avg = map(0, 1), end = map(1, 0);
         svg += '<rect class="ge-mid" x="' + (W_ * (0.5 - MID / 2)).toFixed(1) + '" y="0" width="' + (W_ * MID).toFixed(1) + '" height="' + H_ + '"/>';
         svg += '<path class="sg-grid" d="M0 ' + base[1] + 'H' + W_ + '"/><path class="sg-avg" d="M0 ' + avg[1] + 'H' + W_ + '"/>';
-        svg += '<path class="ge-curve" d="' + pathOf(speedSamples(b[0], b[1], b[2], b[3]), map, range) + '"/>';
+        svg += '<path class="ge-curve" d="' + pathOf(samples, map, range) + '"/>';
         svg += '<rect class="ge-key" x="' + (base[0] - 3) + '" y="' + (base[1] - 3) + '" width="6" height="6"/><rect class="ge-key" x="' + (end[0] - 3) + '" y="' + (end[1] - 3) + '" width="6" height="6"/>';
       }
       svgHost.innerHTML = svg + '</svg>';
+      if (samples) live = { w: W_, h: H_, lo: range.lo, curve: svgHost.querySelector('.ge-curve'), avg: svgHost.querySelector('.sg-avg') };
+      drawInfo();
+    }
+    function drawInfo() {
+      var b = d.bz, f = infl(), sp = speedOf();
       if (drag && drag.handle) {  // value view: readout next to the dragged handle
         var hi = drag.i, kp = knobs()[hi];
         tip.textContent = (hi ? 'In ' + Math.round(f[1] * 100) : 'Out ' + Math.round(f[0] * 100)) + '%  ' + fmt(sp[hi]) + '×' + (drag.fine ? '  fine' : '') + (drag.axis ? '  ' + drag.axis : '');
-        tip.className = 'ge-tip show';
+        tip.className = 'ge-tip show'; tip.style.transform = '';
         var tw = tip.offsetWidth || 80;
         tip.style.left = clamp(kp[0] + (hi ? -tw - 10 : 10), 2, W_ - tw - 2) + 'px';
         tip.style.top = clamp(kp[1] - 24, 2, H_ - 20) + 'px';
       } else if (drag) {  // speed view: shape drag readout
-        tip.textContent = 'Out ' + Math.round(f[0] * 100) + '%  ·  In ' + Math.round(f[1] * 100) + '%' + (drag.fine ? '  fine' : '');
+        var read = 'Out ' + Math.round(f[0] * 100) + '%  ·  In ' + Math.round(f[1] * 100) + '%' + (drag.fine ? '  fine' : '');
+        if (tip.textContent !== read) tip.textContent = read;
         tip.className = 'ge-tip show';
-        tip.style.left = Math.max(2, (W_ - (tip.offsetWidth || 120)) / 2) + 'px'; tip.style.top = '4px';
+        tip.style.left = '50%'; tip.style.top = '4px'; tip.style.transform = 'translateX(-50%)';
       } else tip.className = 'ge-tip';
       paintStrip();
       if (bzInput && !typing) bzInput.value = b.map(fmt).join(', ');
@@ -200,7 +242,8 @@
         if (n.dist > HIT) { setHandle(n.i, ptr[0], ptr[1], d.link || e.altKey); drag.moved = true; }
       } else {
         var sp0 = local(e);
-        drag = { p0: sp0, last: sp0, v: sp0.slice(), moved: true, fine: false };
+        shown = shown || d.bz.slice(); shownAt = performance.now();
+        drag = { rect: box.getBoundingClientRect(), p0: sp0, last: sp0, v: sp0.slice(), moved: true, fine: false };
         pointCurve(sp0[0], sp0[1], e.altKey);
       }
       document.body.classList.add('ge-dragging');
@@ -212,7 +255,7 @@
       document.addEventListener('mousemove', docMove, true);
       document.addEventListener('mouseup', docUp, true);
       document.documentElement.addEventListener('mouseleave', docUp);
-      draw();
+      if (shown) drawSoon(); else draw();
     }
     // Speed view: position in the graph -> influences (same proportions as Motion's graph)
     function pointCurve(px, py, sym) {
@@ -258,6 +301,7 @@
       drag.last = q; drag.fine = fine;
       var vx = drag.v[0], vy = drag.v[1];
       if (e.shiftKey) { if (Math.abs(vx - drag.p0[0]) >= Math.abs(vy - drag.p0[1])) vy = drag.p0[1]; else vx = drag.p0[0]; }
+      if (!shown) { shown = d.bz.slice(); shownAt = performance.now(); }
       pointCurve(vx, vy, e.altKey);
       drawSoon();
     }
@@ -269,7 +313,8 @@
       if (!drag) return;
       var moved = drag.moved;
       drag = null;
-      draw(); ctx.save();
+      if (shown) { drawInfo(); drawSoon(); } else draw();
+      ctx.save();
       if (moved && d.auto) autoApply();
     }
     box.addEventListener('mousedown', onDown);

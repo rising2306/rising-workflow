@@ -4,6 +4,17 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.28 – Smoother graph
+
+**Fixed**
+- Graph Editor, Speed view: the curve glides to the pointer, so coarse mouse events and the step at the middle strip no longer show as jumps. The peak keeps its height (it shook while dragging) and high peaks are no longer cut flat.
+- The help line under the panel no longer changes during a drag.
+
+**Added**
+- `MMW.callOpts`: a script can read Alt / Shift / Ctrl of the click that started it.
+
+---
+
 ## 1.0.27 – Undo in scripts
 
 **Added**
