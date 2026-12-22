@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.26";
+MMW.VERSION = "1.0.27";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
@@ -18,13 +18,16 @@ MMW.run = function (id, opts) {
         try { var q = fn(opts); return "OK|" + (q === undefined || q === null ? "" : q); }
         catch (e0) { return "ERR|" + e0.message + (e0.line ? " (line " + e0.line + ")" : ""); }
     }
+    // Scripts can read MMW.inUndo: opening their own undo group inside this one makes AE merge undo steps
     app.beginUndoGroup("Rising: " + id);
+    MMW.inUndo = true;
     try {
         var r = fn(opts);
         return "OK|" + (r === undefined || r === null ? "" : r);
     } catch (e) {
         return "ERR|" + e.message + (e.line ? " (line " + e.line + ")" : "");
     } finally {
+        MMW.inUndo = false;
         app.endUndoGroup();
     }
 };

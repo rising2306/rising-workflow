@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.27 – Undo in scripts
+
+**Added**
+- `MMW.inUndo` tells a script that the tool already opened an undo group. A second group inside it made After Effects merge several runs into one undo step.
+
+---
+
 ## 1.0.26 – Cleaner graph
 
 **Changed**
