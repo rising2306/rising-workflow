@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.23 – Graph Editor with Snap off
+
+**Fixed**
+- Snap off: tools under the Graph Editor move with its height when the panel is resized, instead of being covered by it.
+
+---
+
 ## 1.0.22 – Subtitle icon
 
 **Added**

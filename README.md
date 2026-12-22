@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.22)
+## Features (v1.0.23)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 

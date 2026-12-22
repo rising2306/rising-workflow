@@ -990,6 +990,7 @@
         if (!it) continue;
         it.x = Math.max(0, Math.round(c.offsetLeft / (dm.cell + dm.gap)));
         it.r = Math.max(0, Math.round(c.offsetTop / (dm.half + dm.gap)));
+        if (c.dataset.full) it.span = Math.max(1, Math.round((c.offsetHeight + dm.gap) / (dm.half + dm.gap)));
       }
       u.free = true;
     } else {
@@ -1054,20 +1055,38 @@
     }).observe(grid);
   }
   // Snap off: put each cell at its own column / half-row (the spans set above stay)
+  // A full-width widget (Graph Editor) changes height with the panel width: it.span is its height when the
+  // rows were stored, and everything below it moves by the difference.
   function placeFree(grid, cols) {
-    var end = 0;
+    var end = 0, fulls = [];
+    Array.prototype.forEach.call(grid.children, function (c) {
+      var m = c.dataset.full && c.dataset.span && c.dataset.r !== undefined && /span (\d+)/.exec(c.style.gridRow);
+      if (m) fulls.push({ end: Number(c.dataset.r) + Number(c.dataset.span), delta: Number(m[1]) - Number(c.dataset.span) });
+    });
     Array.prototype.forEach.call(grid.children, function (c) {
       if (c.dataset.r === undefined) return;
-      var r = Number(c.dataset.r) || 0, colSpan = /span (\d+)/.exec(c.style.gridColumn), rowSpan = /span (\d+)/.exec(c.style.gridRow);
+      var r0 = Number(c.dataset.r) || 0, r = r0;
+      fulls.forEach(function (f) { if (r0 >= f.end) r += f.delta; });
+      var colSpan = /span (\d+)/.exec(c.style.gridColumn), rowSpan = /span (\d+)/.exec(c.style.gridRow);
       var w = c.style.gridColumn.indexOf('-1') >= 0 ? cols : Math.min(cols, colSpan ? Number(colSpan[1]) : 1);
       var h = rowSpan ? Number(rowSpan[1]) : 2;
       var x = w >= cols ? 0 : Math.max(0, Math.min(Number(c.dataset.x) || 0, cols - w));
       c.style.gridColumn = (x + 1) + ' / span ' + w;
       c.style.gridRow = (r + 1) + ' / span ' + h;
       end = Math.max(end, r + h);
+      c._row = r; c._span = h;
     });
     var add = grid.querySelector(':scope > .q-add');
     if (add) { add.style.gridColumn = '1 / span 1'; add.style.gridRow = (end + 1) + ' / span 2'; }
+  }
+  // Before a move: store the rows as they are on screen now
+  function storeRows(grid, u) {
+    Array.prototype.forEach.call(grid.querySelectorAll(':scope > .q-cell[data-idx]'), function (c) {
+      var it = u.items[Number(c.dataset.idx)];
+      if (!it || c._row === undefined || it.r === undefined) return;
+      it.r = c._row;
+      if (c.dataset.full) it.span = c._span;
+    });
   }
   // Snap off, editing: dropping a dragged cell puts it on the grid cell under the pointer (if it is free)
   function freeDrop(grid, u) {
@@ -1108,7 +1127,10 @@
         return r.left < R2 - 1 && r.right > L + 1 && r.top < B2 - 1 && r.bottom > T0 + 1;
       });
       if (hit) { U.toast('That spot is taken - drop it on empty cells', false); return; }
-      it.x = x; it.r = t.r; S.save(); render();
+      storeRows(grid, u);
+      it.x = x; it.r = t.r;
+      if (me && me.dataset.full) it.span = h;
+      S.save(); render();
     });
   }
   // Full-width widget: graph height ~ half the width (110-260px) + its toolbar rows, rounded up to whole cells.
@@ -1156,7 +1178,7 @@
     if (t && t.widget && SLIM[t.widget]) { n.dataset.slim = 1; n.classList.add('q-slim'); }
     if (!u) return n;
     n.dataset.idx = idx;
-    if (u.free && it.r !== undefined) { n.dataset.x = it.x || 0; n.dataset.r = it.r; }  // new items find a free cell themselves
+    if (u.free && it.r !== undefined) { n.dataset.x = it.x || 0; n.dataset.r = it.r; if (it.span) n.dataset.span = it.span; }  // new items find a free cell themselves
     n.addEventListener('contextmenu', function (e) { e.preventDefault(); itemMenu(u.id, it, e); });
     if (st.edit) {
       n.classList.add('editable'); n.draggable = true;
