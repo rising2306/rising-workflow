@@ -4,6 +4,14 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.44 – No more empty folders
+
+**Fixed**
+- Opening the panel no longer creates `Documents/Rising Workflow/Scripts`; it is made when you add a script or open the Scripts folder.
+- Add Solid, Export PNG, Export GIF and Depth Map no longer create `Rising Export` / `Rising Depth` just by opening their dialog. Exports now suggest the project's folder (Desktop when unsaved); `Rising Depth` is made only when maps are written and removed if you cancel.
+
+---
+
 ## 1.0.43 – Collect Colors in All Precomps
 
 **Added**

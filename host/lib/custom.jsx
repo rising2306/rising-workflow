@@ -38,7 +38,6 @@
     // (its modification time) or o.force (Refresh Scripts).
     T.listLibrary = function (o) {
         var dirs = MMW.libraryFolders(o.root), out = [], sig = "";
-        if (!dirs[1].exists) dirs[1].create();
         for (var s = 0; s < dirs.length; s++) sig += dirs[s].fsName + ":" + (dirs[s].exists && dirs[s].modified ? dirs[s].modified.getTime() : 0) + ";";
         var C = $.global.__mmwLibCache;
         if (!o.force && C && C.sig === sig) return C.json;

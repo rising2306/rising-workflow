@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.43)
+## Features (v1.0.44)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -89,7 +89,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - Whole layer gives a PNG sequence at the comp frame rate, starting where the layer starts; a single frame gives a still as long as the layer.
   - Runs on this computer with **Depth Anything V2 Small** (Apache-2.0) and ONNX Runtime Web (MIT, client/lib). The model downloads once to `<userData>/MenMenWorkflow/depth`: **Fast** (8-bit, 27 MB) or **Best** (32-bit, 99 MB). *Detail* sets the model input (364 / 518 / 742 px on the short side): lower is faster.
   - Speed is a few seconds per frame on the CPU. For a whole layer several model workers run on different cores at once (up to 4; 2 with the Best model), about 3x faster on a 4-core machine. The dialog shows each step and the time left, and Cancel stops at once. Video maps ease their black/white range from frame to frame to limit flicker.
-  - Files: PNGs in *Rising Depth* next to the saved project (Desktop when unsaved).
+  - Files: PNGs in *Rising Depth* next to the saved project (Desktop when unsaved), made only when a map is generated.
 
 ### Updates
 - **Update** button (arrow, top row of Rising Tools). A few seconds after After Effects starts, one panel checks GitHub (`version.json` on the main branch); when a newer version exists the button gets a dot and a dialog asks **Later** / **Update now**. The button also checks on demand.

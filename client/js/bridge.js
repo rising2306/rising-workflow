@@ -90,6 +90,12 @@
 
   // ----- file system (window.cep.fs) -----
   var fs = window.cep && window.cep.fs;
+  // CEP's makedir makes one level only: create every missing parent too
+  function makeDirs(dir) {
+    if (!dir || /^[A-Za-z]:$/.test(dir) || fs.stat(dir).err === 0) return;
+    makeDirs(dir.replace(/[\\/]?[^\\/]*$/, ''));
+    fs.makedir(dir);
+  }
   B.fs = {
     available: !!fs,
     read: function (path) {
@@ -99,8 +105,7 @@
     },
     write: function (path, data) {
       if (!fs) return false;
-      var dir = path.replace(/[\\/][^\\/]*$/, '');
-      fs.makedir(dir);
+      makeDirs(path.replace(/[\\/][^\\/]*$/, ''));
       return fs.writeFile(path, data).err === 0;
     },
     openDialog: function (title, exts) {
@@ -116,7 +121,7 @@
     },
     writeBase64: function (path, b64) {
       if (!fs) return false;
-      fs.makedir(path.replace(/[\\/][^\\/]*$/, ''));
+      makeDirs(path.replace(/[\\/][^\\/]*$/, ''));
       return fs.writeFile(path, b64, window.cep.encoding.Base64).err === 0;
     },
     remove: function (path) { if (fs) fs.deleteFile(path); },

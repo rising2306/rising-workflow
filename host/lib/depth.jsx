@@ -12,9 +12,7 @@
     function slash(p) { return p.replace(/\\/g, "/"); }
     function outDir() {
         var base = app.project.file ? app.project.file.parent : Folder.desktop;
-        var f = new Folder(base.fsName + "/Rising Depth");
-        if (!f.exists) f.create();
-        return f;
+        return new Folder(base.fsName + "/Rising Depth");  // made when the first map is written
     }
     function sourceOf(L) {  // the AV source worth rendering on its own, or null
         if (!(L instanceof AVLayer) || !L.source || !L.hasVideo) return null;

@@ -6,10 +6,7 @@
     function q(s) { return '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]/g, " ") + '"'; }
     function safe(s) { return String(s).replace(/[\\\/:*?"<>|]/g, "_"); }
     function defaultDir() {
-        var base = app.project.file ? app.project.file.parent : Folder.desktop;
-        var f = new Folder(base.fsName + "/Rising Export");
-        if (!f.exists) f.create();
-        return f;
+        return app.project.file ? app.project.file.parent : Folder.desktop;
     }
     // saveFrameToPng can return before the file is written (newer AE): wait until it exists and stops growing.
     function waitFile(file, ms) {
@@ -60,7 +57,7 @@
         ].join(",") + "}";
     };
 
-    // Current frame -> PNG (comp resolution). o.path from the panel's save dialog, else Rising Export folder.
+    // Current frame -> PNG (comp resolution). o.path from the panel's save dialog, else next to the project (Desktop when unsaved).
     T.exportPng = function (o) {
         var c = MMW.comp();
         var file = o.path ? new File(o.path) : new File(defaultDir().fsName + "/" + safe(c.name) + "_f" + Math.round(c.time * c.frameRate) + ".png");
@@ -94,7 +91,9 @@
         if (!d.exists || !ours) return "skip";  // only our temp / output folders
         var f = d.getFiles();
         for (var i = 0; i < f.length; i++) f[i].remove();
+        var up = d.parent;
         d.remove();
+        if (up && up.name === "Rising Depth" && !up.getFiles().length) up.remove();  // nothing was kept: no empty folder left
         return "removed";
     };
     T.revealFile = function (o) {
