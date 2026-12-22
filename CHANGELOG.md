@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.26 – Cleaner graph
+
+**Changed**
+- Graph Editor: the dashed copy of the old curve is no longer shown while dragging.
+
+---
+
 ## 1.0.25 – First drag on the graph
 
 **Fixed**

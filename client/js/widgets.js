@@ -84,7 +84,7 @@
     var box = el('div', 'ge-graph'), svgHost = el('div', 'ge-svg'), tip = el('div', 'ge-tip');
     box.append(svgHost, tip);
     box.tabIndex = 0;
-    var W_ = 300, H_ = 180, PX = 14, PY = 12, range = null, drag = null, ghost = null, MID = 0.04;
+    var W_ = 300, H_ = 180, PX = 14, PY = 12, range = null, drag = null, MID = 0.04;
 
     // ---- curve helpers: influences o (out) / i (in) in 0..1, speeds kept from the curve ----
     function speedOf(b) {
@@ -150,7 +150,6 @@
       if (d.view === 'value') {
         var p0 = map(0, 0), p3 = map(1, 1), c1 = map(b[0], b[1]), c2 = map(b[2], b[3]), k = knobs();
         svg += '<rect class="ge-unit" x="' + p0[0] + '" y="' + p3[1] + '" width="' + (p3[0] - p0[0]) + '" height="' + (p0[1] - p3[1]) + '"/>';
-        if (ghost) svg += '<path class="ge-ghost" d="' + bezPath(ghost) + '"/>';
         svg += '<path class="ge-handle" d="M' + p0[0] + ' ' + p0[1] + 'L' + c1[0] + ' ' + c1[1] + 'M' + p3[0] + ' ' + p3[1] + 'L' + c2[0] + ' ' + c2[1] + '"/>' +
           '<path class="ge-curve" d="' + bezPath(b) + '"/>' +
           '<rect class="ge-key" x="' + (p0[0] - 3) + '" y="' + (p0[1] - 3) + '" width="6" height="6"/><rect class="ge-key" x="' + (p3[0] - 3) + '" y="' + (p3[1] - 3) + '" width="6" height="6"/>';
@@ -163,7 +162,6 @@
         var base = map(0, 0), avg = map(0, 1), end = map(1, 0);
         svg += '<rect class="ge-mid" x="' + (W_ * (0.5 - MID / 2)).toFixed(1) + '" y="0" width="' + (W_ * MID).toFixed(1) + '" height="' + H_ + '"/>';
         svg += '<path class="sg-grid" d="M0 ' + base[1] + 'H' + W_ + '"/><path class="sg-avg" d="M0 ' + avg[1] + 'H' + W_ + '"/>';
-        if (ghost) svg += '<path class="ge-ghost" d="' + pathOf(speedSamples(ghost[0], ghost[1], ghost[2], ghost[3]), map, range) + '"/>';
         svg += '<path class="ge-curve" d="' + pathOf(speedSamples(b[0], b[1], b[2], b[3]), map, range) + '"/>';
         svg += '<rect class="ge-key" x="' + (base[0] - 3) + '" y="' + (base[1] - 3) + '" width="6" height="6"/><rect class="ge-key" x="' + (end[0] - 3) + '" y="' + (end[1] - 3) + '" width="6" height="6"/>';
       }
@@ -192,7 +190,6 @@
       if (e.button !== 0 || drag) return;
       e.preventDefault();
       try { box.focus({ preventScroll: true }); } catch (x) { /* keyboard only */ }
-      ghost = d.bz.slice();
       if (d.view === 'value') {
         var p = local(e), n = nearest(p), ptr = unmap(p[0], p[1]);
         drag = { handle: true, i: n.i, moved: false, fine: false, axis: null };
@@ -271,7 +268,7 @@
       document.body.classList.remove('ge-dragging');
       if (!drag) return;
       var moved = drag.moved;
-      drag = null; ghost = null;
+      drag = null;
       draw(); ctx.save();
       if (moved && d.auto) autoApply();
     }

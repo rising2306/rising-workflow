@@ -448,7 +448,6 @@ body.h-sm .toast, body.w-xs .toast { bottom: 8px; }
 .ge-graph:focus-visible { border-color: rgba(var(--accent-rgb), .6); }
 .ge-svg, .ge-svg svg { width: 100%; height: 100%; }
 .ge-gridl { stroke: var(--line); stroke-width: 1; fill: none; }
-.ge-ghost { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; fill: none; opacity: .7; }
 .ge-knob.hov { fill: var(--accent); }
 .ge-knob.sel:not(.on):not(.hov) { fill: var(--text); stroke: var(--accent); stroke-width: 1.5; }
 .ge-tip { position: absolute; display: none; pointer-events: none; white-space: pre; padding: 2px 5px; font-size: 10px; font-variant-numeric: tabular-nums; background: var(--surface-3); color: var(--text); }
