@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.35 – Shorter graph toolbar
+
+**Removed**
+- Graph Editor: the **Apply / In / Out** buttons. **Auto** applies the curve on release; to put the same curve on other keys, press Enter in the curve field (Auto on) or in the graph.
+
+---
+
 ## 1.0.34 – Depth Map without workers
 
 **Fixed**

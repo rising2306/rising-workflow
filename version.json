@@ -1,9 +1,7 @@
 {
-  "version": "1.0.34",
+  "version": "1.0.35",
   "date": "2026-12-22",
   "notes": [
-    "Depth Map no longer crashes the panel",
-    "Export GIF no longer crashes the panel",
-    "GIF and PNG are always exported at full resolution"
+    "Graph Editor: Apply / In / Out buttons removed (Auto applies on release)"
   ]
 }

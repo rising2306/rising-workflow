@@ -93,7 +93,7 @@
   //    Dark middle strip: down = both. Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
   //  Both: the drag continues anywhere in the panel and ends on release;
   //  double-click resets; release applies when Auto is on.
-  // Detail strip under the graph: [Out ›] [‹ In]; Apply / In / Out / Linear / Hold buttons at the bottom.
+  // Detail strip under the graph: [Out ›] [‹ In]; Linear / Hold buttons at the bottom.
   function graphEditor(d, ctx) {
     initCurve(d);
     var root = el('div', 'w ge');
@@ -401,7 +401,7 @@
       return b;
     };
     var link = tool('Link', 'link', 'Keep Out and In equal (symmetric curve)', function () { var f = infl(); setInfl(f[0], f[0]); draw(); if (d.auto) autoApply(); });
-    var auto = tool('Auto', 'auto', 'On: applied to the selected keys as soon as you release, pick a preset or change a value. Off: use Apply / In / Out.');
+    var auto = tool('Auto', 'auto', 'On: applied to the selected keys as soon as you release, pick a preset or change a value. Off: click the graph and press Enter.');
     var rd = el('button', 'w-btn ge-tool ge-act', 'Read');  // an action, not a toggle
     rd.title = 'Read the curve from the selected keyframes';
     rd.addEventListener('click', function (e) {
@@ -494,14 +494,12 @@
     if (ctx.lib) { fillPresets(); root.appendChild(pres); }
 
     var btns = el('div', 'w-btns ge-btns');
-    [['apply', 'Apply', 'Apply the curve to the selected keys'], ['in', 'In', 'Incoming side only'], ['out', 'Out', 'Outgoing side only'],
-     ['linear', 'Linear', 'Linear keyframes'], ['hold', 'Hold', 'Hold keyframes']].forEach(function (b) {
-      var x = el('button', 'w-btn' + (b[0] === 'apply' ? ' w-primary' : ''), b[1]);
+    [['linear', 'Linear', 'Linear keyframes'], ['hold', 'Hold', 'Hold keyframes']].forEach(function (b) {
+      var x = el('button', 'w-btn', b[1]);
       x.title = b[2];
       x.addEventListener('click', function (e) {
         stop(e);
-        if (b[0] === 'linear' || b[0] === 'hold') return ctx.run('easyKeyframes', { mode: b[0] }, e);
-        apply(b[0] === 'apply' ? 'both' : b[0], e);
+        ctx.run('easyKeyframes', { mode: b[0] }, e);
       });
       btns.appendChild(x);
     });
