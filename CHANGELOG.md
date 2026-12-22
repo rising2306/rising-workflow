@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.20 – Scale icons
+
+**Added**
+- New icons for items: scale up, scale bounce, scale down.
+
+---
+
 ## 1.0.19 – Item icons
 
 **Added**
