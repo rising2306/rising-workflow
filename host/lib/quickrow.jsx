@@ -129,6 +129,7 @@
                 break;
             case "null":
                 L = MMW.newNull(c, MMW.uniqueLayerName(c, "Null"));
+                L.label = MMW.NULL_LABEL;
                 break;
             case "camera":
                 L = c.layers.addCamera(MMW.uniqueLayerName(c, "Camera"), [cx, cy]);

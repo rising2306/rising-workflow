@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.31 – Yellow nulls
+
+**Changed**
+- Add Null, Parent to Null and Null for Each Layer give the null a yellow label, so it stands apart from text layers.
+
+---
+
 ## 1.0.30 – Headings
 
 **Added**

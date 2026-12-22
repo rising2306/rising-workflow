@@ -13,6 +13,7 @@
         if (!c.selectedLayers.length) {
             var solo = o.alt ? c.layers.addNull() : MMW.newNull(c, "");
             solo.name = MMW.uniqueLayerName(c, "Null Control");
+            solo.label = MMW.NULL_LABEL;
             if (!o.alt) solo.transform.position.setValue([c.width / 2, c.height / 2]);
             return o.alt ? "Added classic null \"" + solo.name + "\"." : "Added null \"" + solo.name + "\" in the middle of the comp.";
         }
@@ -25,6 +26,7 @@
                 var L = layers[i];
                 var n = MMW.newNull(c, MMW.uniqueLayerName(c, L.name + " Null"));
                 n.threeDLayer = L.threeDLayer;
+                n.label = MMW.NULL_LABEL;
                 n.moveBefore(L);
                 if (L.parent) n.setParentWithJump(L.parent);
                 n.transform.position.setValue(L.transform.position.valueAtTime(c.time, false));
@@ -36,6 +38,7 @@
         var nul = o.alt ? c.layers.addNull() : MMW.newNull(c, "");
         nul.name = MMW.uniqueLayerName(c, "Null Control");
         nul.threeDLayer = any3D;
+        nul.label = MMW.NULL_LABEL;
         nul.moveBefore(layers[0]);
         if (!o.alt) {
             // Average comp-space position of the selected layers.

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.30",
+  "version": "1.0.31",
   "date": "2026-12-22",
   "notes": [
-    "Headings: small text above a row of tools (Add Item > Heading)"
+    "New nulls get a yellow label"
   ]
 }
