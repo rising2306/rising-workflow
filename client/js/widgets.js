@@ -68,7 +68,6 @@
   ];
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function initCurve(d) {
-    if (d.auto == null) d.auto = true;  // apply on release is the default
     if (!d.bz) {
       if (d.outInf != null) {
         var xo = d.outInf / 100, xi = d.inInf / 100;
@@ -86,11 +85,11 @@
 
   // Interaction
   //  Value view: the two bezier handles - grab one (it keeps its offset) or click the graph to move the
-  //    nearest; Shift = lock axis, Ctrl/Cmd = fine, Alt or Link = mirror, soft snap to flat ease;
+  //    nearest; Shift = lock axis, Ctrl/Cmd = fine, Alt = mirror, soft snap to flat ease;
   //    past the top/bottom edge the view grows for overshoot; arrows nudge, Tab switches handle.
   //  Speed view: like Motion - the curve follows the pointer's position (click or drag anywhere).
   //    Left half: across = Out, down = In. Right half: across from the right edge = In, down = Out.
-  //    Dark middle strip: down = both. Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
+  //    Dark middle strip: down = both. Shift = one axis, Ctrl/Cmd = fine, Alt = symmetric.
   //  Both: the drag continues anywhere in the panel and ends on release;
   //  double-click resets; release applies when Auto is on.
   // Detail strip under the graph: [Out ›] [‹ In]; Linear / Hold buttons at the bottom.
@@ -111,7 +110,6 @@
     function infl() { return [d.bz[0], 1 - d.bz[2]]; }
     function setInfl(o, i) {
       o = clamp(o, 0.01, 1); i = clamp(i, 0.01, 1);
-      if (d.link) i = o;
       var sp = speedOf();
       if (d.view === 'speed') sp = [0, 0];  // speed view: keys always at speed 0 (pure ease)
       d.bz = [o, o * sp[0], 1 - i, 1 - i * sp[1]];
@@ -239,7 +237,7 @@
         // on the knob: keep the grab offset; on empty graph: the handle jumps to the pointer
         drag.start = n.dist <= HIT ? handleVal(n.i) : ptr;
         drag.ptr0 = ptr; drag.px0 = p;
-        if (n.dist > HIT) { setHandle(n.i, ptr[0], ptr[1], d.link || e.altKey); drag.moved = true; }
+        if (n.dist > HIT) { setHandle(n.i, ptr[0], ptr[1], e.altKey); drag.moved = true; }
       } else {
         var sp0 = local(e);
         shown = shown || d.bz.slice(); shownAt = performance.now();
@@ -261,7 +259,7 @@
     function pointCurve(px, py, sym) {
       var x = px / W_, down = clamp(py / H_, 0, 1), right = x > 0.5;
       var side = clamp(((right ? 1 - x : x) - 0.05) / 0.363, 0, 1);
-      if (sym || d.link || Math.abs(x - 0.5) <= MID / 2) setInfl(down, down);
+      if (sym || Math.abs(x - 0.5) <= MID / 2) setInfl(down, down);
       else if (right) setInfl(down, side);
       else setInfl(side, down);
     }
@@ -291,7 +289,7 @@
           [0, 1].forEach(function (s) { if (Math.abs(v - s) < tol) v = s; });
           [0, 1 / 3, 2 / 3, 1].forEach(function (s) { if (Math.abs(x - s) < tx) x = s; });
         }
-        setHandle(drag.i, x, v, d.link || e.altKey);
+        setHandle(drag.i, x, v, e.altKey);
         drag.moved = true;
         return drawSoon();
       }
@@ -315,7 +313,7 @@
       drag = null;
       if (shown) { drawInfo(); drawSoon(); } else draw();
       ctx.save();
-      if (moved && d.auto) autoApply();
+      if (moved) autoApply();
     }
     box.addEventListener('mousedown', onDown);
     box.addEventListener('mousemove', function (e) {  // value view: hover a handle
@@ -325,7 +323,7 @@
       if (h !== hover) { hover = h; draw(); }
     });
     box.addEventListener('mouseleave', function () { if (!drag && hover != null) { hover = null; draw(); } });
-    box.addEventListener('dblclick', function () { d.bz = [0.333, 0, 0.667, 1]; if (d.view === 'speed') setInfl(0.333, 0.333); draw(); ctx.save(); if (d.auto) autoApply(); });
+    box.addEventListener('dblclick', function () { d.bz = [0.333, 0, 0.667, 1]; if (d.view === 'speed') setInfl(0.333, 0.333); draw(); ctx.save(); autoApply(); });
     box.addEventListener('keydown', function (e) {
       var key = e.key;
       if (d.view === 'value') {  // arrows nudge the active handle (Shift x10), Tab switches handle
@@ -336,7 +334,7 @@
         else if (key === 'Enter') { apply('both', e); return; }
         else return;
         e.preventDefault(); e.stopPropagation();
-        setHandle(d.sel, x, v, d.link || e.altKey);
+        setHandle(d.sel, x, v, e.altKey);
       } else {
         var f = infl(), s = e.shiftKey ? 0.1 : 0.01;
         if (key === 'ArrowLeft') setInfl(f[0] - s, f[1] + s);
@@ -348,7 +346,7 @@
         e.preventDefault(); e.stopPropagation();
       }
       range = null; draw(); ctx.save();
-      if (d.auto) { clearTimeout(autoT); autoT = setTimeout(autoApply, 350); }
+      clearTimeout(autoT); autoT = setTimeout(autoApply, 350);
     });
     function setTitle() {
       box.title = d.view === 'value'
@@ -378,7 +376,7 @@
     function setCurve(bz) {
       d.bz = bz.slice();
       if (d.view === 'speed') { var f = infl(); setInfl(f[0], f[1]); }
-      draw(); ctx.save(); if (d.auto) autoApply();
+      draw(); ctx.save(); autoApply();
     }
 
     // ---- toolbar ----
@@ -394,14 +392,6 @@
       });
       tabs.appendChild(t);
     });
-    var tool = function (label, key, title, onOn) {
-      var b = el('button', 'w-btn ge-tool' + (d[key] ? ' on' : ''), label);
-      b.title = title;
-      b.addEventListener('click', function () { d[key] = !d[key]; b.classList.toggle('on', !!d[key]); if (d[key] && onOn) onOn(); ctx.save(); });
-      return b;
-    };
-    var link = tool('Link', 'link', 'Keep Out and In equal (symmetric curve)', function () { var f = infl(); setInfl(f[0], f[0]); draw(); if (d.auto) autoApply(); });
-    var auto = tool('Auto', 'auto', 'On: applied to the selected keys as soon as you release, pick a preset or change a value. Off: click the graph and press Enter.');
     var rd = el('button', 'w-btn ge-tool ge-act', 'Read');  // an action, not a toggle
     rd.title = 'Read the curve from the selected keyframes';
     rd.addEventListener('click', function (e) {
@@ -411,7 +401,7 @@
         if (v.length === 4 && v.every(function (x) { return !isNaN(x); })) { d.bz = v; draw(); ctx.save(); }
       });
     });
-    bar.append(tabs, el('span', 'spacer'), link, auto, rd);
+    bar.append(tabs, el('span', 'spacer'), rd);
     root.append(bar, box);
 
     // ---- detail strip: [Out ›] [‹ In] ----
@@ -426,10 +416,10 @@
       var get = function () { return Math.round(infl()[side === 'o' ? 0 : 1] * 100); };
       var set = function (v) {
         var f = infl(), n = clamp(v, 1, 100) / 100;
-        if (side === 'o') setInfl(n, d.link ? n : f[1]); else setInfl(d.link ? n : f[0], n);
+        if (side === 'o') setInfl(n, f[1]); else setInfl(f[0], n);
         draw(); ctx.save();
       };
-      arr.addEventListener('click', function (e) { stop(e); set(get() + (e.altKey ? -1 : 1) * (e.shiftKey ? 10 : 1)); if (d.auto) autoApply(); });
+      arr.addEventListener('click', function (e) { stop(e); set(get() + (e.altKey ? -1 : 1) * (e.shiftKey ? 10 : 1)); autoApply(); });
       // scrub: drag sideways on the number (1 % per 2 px, Shift x5); a click without moving types
       inp.addEventListener('mousedown', function (e) {
         if (document.activeElement === inp) return;
@@ -442,12 +432,12 @@
         };
         var up = function () {
           document.removeEventListener('mousemove', mv, true); document.removeEventListener('mouseup', up, true);
-          if (!moved) { inp.focus(); inp.select(); } else if (d.auto) autoApply();
+          if (!moved) { inp.focus(); inp.select(); } else autoApply();
         };
         document.addEventListener('mousemove', mv, true); document.addEventListener('mouseup', up, true);
       });
       inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') { inp.value = get(); inp.blur(); } });
-      inp.addEventListener('change', function () { var v = parseFloat(inp.value); if (!isNaN(v)) { set(v); if (d.auto) autoApply(); } else inp.value = get(); });
+      inp.addEventListener('change', function () { var v = parseFloat(inp.value); if (!isNaN(v)) { set(v); autoApply(); } else inp.value = get(); });
       wrap.inp = inp;
       return wrap;
     }
@@ -478,9 +468,8 @@
       pres.innerHTML = '';
       var add = function (name, bz, idx) {
         var b = el('button', 'ge-pre' + (idx != null ? ' user' : ''), valueThumb(bz));
-        b.title = name + (idx != null ? ' (right-click to delete)' : '') + ' - click to load' + (d.auto ? ' and apply' : ', double-click to apply');
+        b.title = name + (idx != null ? ' (right-click to delete)' : '') + ' - click to load and apply';
         b.addEventListener('click', function () { setCurve(bz); });
-        b.addEventListener('dblclick', function (e) { if (!d.auto) apply('both', e); });
         if (idx != null) b.addEventListener('contextmenu', function (e) { e.preventDefault(); ctx.lib.remove(idx); fillPresets(); });
         pres.appendChild(b);
       };

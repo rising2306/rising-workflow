@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.36 – The graph always applies
+
+**Removed**
+- Graph Editor: the **Auto** button (the curve is now always applied to the selected keys on release) and the **Link** button (hold Alt for a symmetric curve).
+
+---
+
 ## 1.0.35 – Shorter graph toolbar
 
 **Removed**

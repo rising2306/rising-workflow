@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.35)
+## Features (v1.0.36)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -109,11 +109,11 @@ Opening either the main panel (**Rising Workflow**) or **Rising Tools** opens th
 
 ### Graph Editor
 Easing ▸ **Graph Editor** (also full width at the top of Rising Tools) edits one ease between two keyframes.
-- **Value** view: the bezier value curve with its two handles. Grab a handle (no jump) or click the graph to move the nearest one; pull it past the top/bottom for overshoot (the view grows). Shift = lock axis, Ctrl/Cmd = fine, Alt or **Link** = mirrored handles, soft snap to flat ease; arrows nudge, Tab switches handle.
+- **Value** view: the bezier value curve with its two handles. Grab a handle (no jump) or click the graph to move the nearest one; pull it past the top/bottom for overshoot (the view grows). Shift = lock axis, Ctrl/Cmd = fine, Alt = mirrored handles, soft snap to flat ease; arrows nudge, Tab switches handle.
 - **Speed** view: AE-style speed curve with both keys on the baseline and no handles. It works like Motion's graph: click or drag anywhere and the curve follows the pointer's position. Left half: across = Out, down = In. Right half: across (from the right edge) = In, down = Out. The dark middle strip sets both. Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
 - Value view drags continue anywhere in the panel (they end on release); double-click resets. Switching views never changes the curve.
 - Detail strip: **[Out ›]** and **[‹ In]** influence boxes (drag sideways to scrub, click to type, arrows +1 / Shift +10 / Alt −); **Linear / Hold** buttons at the bottom.
-- **Auto** (on by default): every release, typed value, scrub or preset is applied to the selected keys at once; a small "Applied" note shows in the graph (no popup; "Select keyframes to apply" if none are selected).
+- Every release, typed value, scrub or preset is applied to the selected keys at once; a small "Applied" note shows in the graph (no popup; "Select keyframes to apply" if none are selected).
 - Type or paste `cubic-bezier(x1, y1, x2, y2)`; **Read** loads the curve from the selected keyframes; built-in and saved curves (**+** saves, right-click deletes).
 
 ### Metronome
