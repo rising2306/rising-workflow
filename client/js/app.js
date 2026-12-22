@@ -105,8 +105,8 @@
     return T.ITEM_TYPES.filter(function (x) { return x.type === it.type; })[0].name;
   }
   function itemIcon(it) {
+    if (it.icon) return T.iconSvg(it.icon);  // an icon set on the item itself
     if (it.type === 'tool') { var t = T.get(it.tool); return t ? T.toolIcon(t) : T.iconSvg('script'); }
-    if (it.type === 'menu' && it.icon) return T.iconSvg(it.icon);
     var ty = T.ITEM_TYPES.filter(function (x) { return x.type === it.type; })[0];
     return T.iconSvg(ty ? ty.icon : 'script');
   }

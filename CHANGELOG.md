@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.19 – Item icons
+
+**Added**
+- An item of a panel can carry its own icon (`icon` in the settings); new arrow icons: up, down, left, right.
+
+---
+
 ## 1.0.18 – Tool menus
 
 **Added**
