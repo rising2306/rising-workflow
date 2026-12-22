@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.39 – Key All Paths
+
+**Added**
+- **Key All Paths**: adds a keyframe at the playhead to every shape path and mask path of the selected layers, in one click.
+
+---
+
 ## 1.0.38 – One button per loop type
 
 **Added**

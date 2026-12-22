@@ -95,6 +95,27 @@
         return "Selected " + n + (o.alt ? " fill(s)" : (o.shift ? " stroke(s)" : " path(s)")) + ".";
     };
 
+    // ---------------- Key All Paths ----------------
+    // Keys every shape path and mask path of the selected layers at the playhead (current shape kept)
+    // and leaves only the new keys selected, ready for the Graph Editor.
+    T.keyPaths = function () {
+        var c = MMW.comp(), layers = MMW.selLayers(c), n = 0, all = [], i, k;
+        for (i = 0; i < layers.length; i++) {
+            if (layers[i].locked) continue;
+            MMW.walkProps(layers[i], function (p) {
+                if (p.matchName === "ADBE Vector Shape" || p.matchName === "ADBE Mask Shape") all.push(p);
+            });
+        }
+        if (!all.length) MMW.fail("No paths on the selected layers (convert rectangles / ellipses to Bezier Path first).");
+        for (i = 0; i < all.length; i++) {
+            if (all[i].numKeys) k = all[i].addKey(c.time);
+            else { all[i].setValueAtTime(c.time, all[i].valueAtTime(c.time, true)); k = 1; }
+            for (var j = 1; j <= all[i].numKeys; j++) all[i].setSelectedAtKey(j, j === k);
+            n++;
+        }
+        return "Keyed " + n + " path(s).";
+    };
+
     // ---------------- Nulls To Point ----------------
     // Select a Path (shape) or Mask Path property.
     // Click: nulls follow each path point. Alt: path points follow the nulls.

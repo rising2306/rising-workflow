@@ -47,6 +47,7 @@
     easings: '<path d="M3 20C10 20 14 4 21 4"/><circle cx="3" cy="20" r="1.5"/><circle cx="21" cy="4" r="1.5"/>',
     fixKeysTime: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
     loop: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+    keyPaths: '<path d="M3 17C6 7 12 5 20 6"/><rect x="1.5" y="15.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/><path d="M15 12l4 4-4 4-4-4z"/>',
     loopCycle: '<path d="M3 18L9 6v12l6-12v12l6-12"/>',
     loopPingpong: '<path d="M3 18l4.5-12L12 18l4.5-12L21 18"/>',
     loopOffset: '<path d="M3 20v-5h6v-5h6V5h6"/>',
@@ -170,6 +171,7 @@
     { id: 'selectAtFrame', name: 'Select Layers at Frame', cat: 'selection', desc: 'Selects the layers visible at the playhead.' },
     { id: 'selectMatchingProperty', name: 'Select Matching Property', cat: 'selection', desc: 'Selects the same property (e.g. Position) on the selected layers.', mods: { alt: 'On all layers' } },
     { id: 'selectPaths', name: 'Select All Paths', cat: 'selection', host: 'selector', icon: 'selector', desc: 'Selects all Paths in the selected shape layers.' },
+    { id: 'keyPaths', name: 'Key All Paths', cat: 'keyframes', desc: 'Adds a keyframe at the playhead to every path (shapes and masks) of the selected layers. Move the playhead, click again, then reshape.' },
     { id: 'selectFills', name: 'Select All Fills', cat: 'selection', host: 'selector', opts: { alt: true }, icon: 'selector', desc: 'Selects all Fills in the selected shape layers.' },
     { id: 'selectStrokes', name: 'Select All Strokes', cat: 'selection', host: 'selector', opts: { shift: true }, icon: 'selector', desc: 'Selects all Strokes in the selected shape layers.' },
 
