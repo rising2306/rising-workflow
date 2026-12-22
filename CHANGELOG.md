@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.24 – Speed graph drags like Motion
+
+**Changed**
+- Graph Editor, Speed view: click or drag anywhere and the curve follows the pointer's position, like Motion's graph. Left half: across = Out, down = In; right half mirrored; the middle strip sets both.
+
+---
+
 ## 1.0.23 – Graph Editor with Snap off
 
 **Fixed**

@@ -72,14 +72,14 @@
   //  Value view: the two bezier handles - grab one (it keeps its offset) or click the graph to move the
   //    nearest; Shift = lock axis, Ctrl/Cmd = fine, Alt or Link = mirror, soft snap to flat ease;
   //    past the top/bottom edge the view grows for overshoot; arrows nudge, Tab switches handle.
-  //  Speed view: no handles - drag the curve itself: sideways = move the peak, up/down = stronger /
-  //    softer ease (both keys stay at speed 0); Shift = one axis, Ctrl = fine, Alt or Link = symmetric.
+  //  Speed view: like Motion - the curve follows the pointer's position (click or drag anywhere).
+  //    Left half: across = Out, down = In. Right half: across from the right edge = In, down = Out.
+  //    Dark middle strip: down = both. Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
   //  Both: the drag continues anywhere in the panel and ends on release, leaving the panel or blur;
   //  double-click resets; release applies when Auto is on.
   // Detail strip under the graph: [Out ›] [‹ In]; Apply / In / Out / Linear / Hold buttons at the bottom.
   // One set of window/document listeners for all graph editors: they forward to the one being dragged.
   var activeGE = null;
-  document.addEventListener('pointerlockchange', function () { if (activeGE) activeGE.lock(); });
   window.addEventListener('blur', function () { if (activeGE) activeGE.end(); });
   function graphEditor(d, ctx) {
     initCurve(d);
@@ -87,7 +87,7 @@
     var box = el('div', 'ge-graph'), svgHost = el('div', 'ge-svg'), tip = el('div', 'ge-tip');
     box.append(svgHost, tip);
     box.tabIndex = 0;
-    var W_ = 300, H_ = 180, PX = 14, PY = 12, range = null, drag = null, ghost = null;
+    var W_ = 300, H_ = 180, PX = 14, PY = 12, range = null, drag = null, ghost = null, MID = 0.04;
 
     // ---- curve helpers: influences o (out) / i (in) in 0..1, speeds kept from the curve ----
     function speedOf(b) {
@@ -164,6 +164,7 @@
         });
       } else {
         var base = map(0, 0), avg = map(0, 1), end = map(1, 0);
+        svg += '<rect class="ge-mid" x="' + (W_ * (0.5 - MID / 2)).toFixed(1) + '" y="0" width="' + (W_ * MID).toFixed(1) + '" height="' + H_ + '"/>';
         svg += '<path class="sg-grid" d="M0 ' + base[1] + 'H' + W_ + '"/><path class="sg-avg" d="M0 ' + avg[1] + 'H' + W_ + '"/>';
         if (ghost) svg += '<path class="ge-ghost" d="' + pathOf(speedSamples(ghost[0], ghost[1], ghost[2], ghost[3]), map, range) + '"/>';
         svg += '<path class="ge-curve" d="' + pathOf(speedSamples(b[0], b[1], b[2], b[3]), map, range) + '"/>';
@@ -204,21 +205,26 @@
         drag.ptr0 = ptr; drag.px0 = p;
         if (n.dist > HIT) { setHandle(n.i, ptr[0], ptr[1], d.link || e.altKey); drag.moved = true; }
       } else {
-        var f = infl();
-        // vx / vy = how far the mouse travelled since the (re)base point
-        drag = { x: e.clientX, y: e.clientY, vx: 0, vy: 0, o: f[0], i: f[1], moved: false, fine: false, locked: false };
-        // Pointer lock: unlimited drag - the cursor never leaves the panel and the release always
-        // arrives. Where AE's Chromium refuses it, the drag ends when the pointer leaves the panel.
-        try { if (box.requestPointerLock) box.requestPointerLock(); } catch (x) { /* unsupported */ }
+        var sp0 = local(e);
+        drag = { p0: sp0, last: sp0, v: sp0.slice(), moved: true, fine: false };
+        pointCurve(sp0[0], sp0[1], e.altKey);
       }
       document.body.classList.add('ge-dragging');
-      activeGE = { lock: onLockChange, end: function () { if (drag) endDrag(); } };
+      activeGE = { end: function () { if (drag) endDrag(); } };
       docMove = function (ev) { onMove(ev); };
       docUp = function () { endDrag(); };
       document.addEventListener('mousemove', docMove, true);
       document.addEventListener('mouseup', docUp, true);
       document.documentElement.addEventListener('mouseleave', docUp);
       draw();
+    }
+    // Speed view: position in the graph -> influences (same proportions as Motion's graph)
+    function pointCurve(px, py, sym) {
+      var x = px / W_, down = clamp(py / H_, 0, 1), right = x > 0.5;
+      var side = clamp(((right ? 1 - x : x) - 0.05) / 0.363, 0, 1);
+      if (sym || d.link || Math.abs(x - 0.5) <= MID / 2) setInfl(down, down);
+      else if (right) setInfl(down, side);
+      else setInfl(side, down);
     }
     function onMove(e) {
       var fine = e.ctrlKey || e.metaKey;
@@ -250,25 +256,16 @@
         drag.moved = true;
         return drawSoon();
       }
-      // incremental: each move adds its own delta to the current curve, so hitting 0 % / 100 % has no
-      // dead zone - reversing the mouse responds at once (locked: movementX/Y, else client deltas)
-      var mx, my;
-      if (drag.locked) { mx = e.movementX || 0; my = e.movementY || 0; }
-      else { mx = e.clientX - drag.x; my = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; }
-      drag.fine = fine;
-      var k = fine ? 0.2 : 1, gw = Math.max(60, W_ - 2 * PX), gh = Math.max(40, H_ - 2 * PY);
-      drag.tx = (drag.tx || 0) + Math.abs(mx); drag.ty = (drag.ty || 0) + Math.abs(my);  // for Shift: dominant axis so far
-      // sensitive like Motion: ~60 % of the graph width sweeps the peak end to end, ~80 % of its height the strength
-      var dx = mx / gw * 1.6 * k, dy = -my / gh * 1.25 * k;
-      if (e.shiftKey) { if (drag.tx * gh >= drag.ty * gw) dy = 0; else dx = 0; }
-      if (e.altKey || d.link) dx = 0;  // symmetric: strength only
-      var cur = infl();
-      setInfl(cur[0] + dx + dy, cur[1] - dx + dy);
-      drag.moved = true;
+      // v = the pointer the curve follows: the real one, slowed down while Ctrl/Cmd is held
+      var q = local(e), fk2 = fine ? 0.2 : 1;
+      drag.v[0] += (q[0] - drag.last[0]) * fk2; drag.v[1] += (q[1] - drag.last[1]) * fk2;
+      drag.last = q; drag.fine = fine;
+      var vx = drag.v[0], vy = drag.v[1];
+      if (e.shiftKey) { if (Math.abs(vx - drag.p0[0]) >= Math.abs(vy - drag.p0[1])) vy = drag.p0[1]; else vx = drag.p0[0]; }
+      pointCurve(vx, vy, e.altKey);
       drawSoon();
     }
     function endDrag() {
-      if (document.pointerLockElement === box) { try { document.exitPointerLock(); } catch (x) { /* ignore */ } }
       if (docMove) { document.removeEventListener('mousemove', docMove, true); document.removeEventListener('mouseup', docUp, true); }
       document.documentElement.removeEventListener('mouseleave', docUp);
       docMove = docUp = null;
@@ -280,16 +277,6 @@
       if (moved && d.auto) autoApply();
     }
     box.addEventListener('mousedown', onDown);
-    // pointer lock granted: the pointer can no longer leave the panel, so leaving is not an end;
-    // lock lost while dragging (Esc, focus change): end the drag. (Called by the shared listener below.)
-    function onLockChange() {
-      if (!drag || drag.handle) return;
-      if (document.pointerLockElement === box) {
-        drag.locked = true; drag.vx = drag.vy = 0; drag.x = drag.y = 0;
-        var cur = infl(); drag.o = cur[0]; drag.i = cur[1];
-        document.documentElement.removeEventListener('mouseleave', docUp);
-      } else if (drag.locked) endDrag();
-    }
     box.addEventListener('mousemove', function (e) {  // value view: hover a handle
       if (drag || d.view !== 'value') { if (!drag) box.style.cursor = ''; return; }
       var n = nearest(local(e)), h = n.dist <= HIT ? n.i : null;
@@ -325,7 +312,7 @@
     function setTitle() {
       box.title = d.view === 'value'
         ? 'Drag a handle (or click the graph). Shift = lock axis, Ctrl/Cmd = fine, Alt = mirror, double-click = reset. Arrows nudge, Tab switches handle, Enter applies.'
-        : 'Drag the curve: sideways = move the peak, up/down = stronger/softer ease. Shift = one axis, Ctrl = fine, Alt = symmetric, double-click = reset. Arrow keys work too.';
+        : 'Click or drag anywhere: the curve follows the pointer. Left half: across = Out, down = In. Right half: across = In, down = Out. Middle strip = both. Shift = one axis, Ctrl/Cmd = fine, Alt = symmetric, double-click = reset. Arrow keys work too.';
     }
     setTitle();
 

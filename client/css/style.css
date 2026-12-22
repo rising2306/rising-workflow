@@ -417,6 +417,7 @@ body.h-sm .toast, body.w-xs .toast { bottom: 8px; }
 .ge-tool.on { background: var(--accent); border-color: transparent; color: #fff; }
 .ge-graph { height: min(210px, 46vh); min-height: 100px; background: var(--bg); border: 1px solid var(--line); cursor: crosshair; overflow: hidden; }
 .ge-graph svg { display: block; }
+.ge-mid { fill: rgba(0, 0, 0, .22); }
 .ge-unit { fill: rgba(127, 127, 127, .04); stroke: var(--line-2); stroke-dasharray: 3 4; }
 .ge-curve { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ge-handle { stroke: var(--muted); stroke-width: 1; fill: none; }
