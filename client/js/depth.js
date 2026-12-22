@@ -70,65 +70,8 @@
     ort.env.wasm.proxy = false;
   }
 
-  // The model runs in a Web Worker so the panel keeps painting (progress, timer, Cancel) while it works.
-  // The worker loads ONNX Runtime from the extension's own copy (client/lib), read through cep.fs.
-  var WORKER_SRC = [
-    'var sess=null;',
-    'self.onmessage=function(e){var m=e.data;',
-    ' if(m.type==="init"){try{',
-    '  var p={};p[m.wasmName]=URL.createObjectURL(new Blob([m.wasm],{type:"application/wasm"}));',
-    '  ort.env.wasm.wasmPaths=p;ort.env.wasm.numThreads=1;ort.env.wasm.simd=m.simd;ort.env.wasm.proxy=false;',
-    '  ort.InferenceSession.create(new Uint8Array(m.model),{executionProviders:["wasm"],graphOptimizationLevel:"all"})',
-    '   .then(function(s){sess=s;postMessage({type:"ready"});},function(err){postMessage({type:"error",msg:String(err&&err.message||err)});});',
-    ' }catch(err){postMessage({type:"error",msg:String(err&&err.message||err)});}}',
-    ' else if(m.type==="run"){var f={};f[sess.inputNames[0]]=new ort.Tensor("float32",m.data,m.dims);',
-    '  sess.run(f).then(function(o){var t=o[sess.outputNames[0]];postMessage({type:"result",id:m.id,data:t.data,dims:t.dims},[t.data.buffer]);},',
-    '   function(err){postMessage({type:"error",id:m.id,msg:String(err&&err.message||err)});});}',
-    '};'
-  ].join('\n');
-  var ORT_JS = (B.extPath || '').replace(/\\/g, '/') + '/client/lib/ort.wasm.min.js';
-  // Workers are never terminated: tearing one down crashes the whole panel in AE 2027's embedded browser.
-  // Extra workers (video) go back to `spare` after a run and are used again by the next one.
-  function workerSession(wasm, model) {
-    var src = B.fs.available ? B.fs.read(ORT_JS) : (window.__mmwOrtSource || null);  // the test page can inject it
-    if (!src || typeof Worker === 'undefined') return Promise.reject(new Error('no worker'));
-    return new Promise(function (res, rej) {
-      var w, wurl, jobs = {}, next = 1, ready = false, spare = [];
-      try {
-        // one blob holding the runtime + the worker code (a worker on a file:// page cannot importScripts a blob)
-        wurl = URL.createObjectURL(new Blob([src, '\n;', WORKER_SRC], { type: 'text/javascript' }));
-        w = new Worker(wurl);
-      } catch (e) { return rej(e); }
-      var fail = setTimeout(function () { if (!ready) { rej(new Error('worker did not start')); } }, 60000);
-      w.onerror = function (e) { if (!ready) { clearTimeout(fail); rej(new Error(e.message || 'worker error')); } };
-      w.onmessage = function (e) {
-        var m = e.data;
-        if (m.type === 'ready') {
-          ready = true; clearTimeout(fail);
-          res({
-            worker: true,
-            run: function (data, dims) {
-              return new Promise(function (ok, no) { var id = next++; jobs[id] = [ok, no]; w.postMessage({ type: 'run', id: id, data: data, dims: dims }, [data.buffer]); });
-            },
-            more: function () {
-              if (spare.length) return Promise.resolve(spare.pop());
-              return workerSession(wasm, model).then(function (x) { x.release = function () { if (spare.indexOf(x) < 0) spare.push(x); }; return x; });
-            },
-            drop: function () {  // Cancel: forget the running jobs (the worker finishes its frame and is free again)
-              Object.keys(jobs).forEach(function (id) { jobs[id][1](new Error('Cancelled')); });
-              jobs = {};
-            }
-          });
-        } else if (m.type === 'result' && jobs[m.id]) { jobs[m.id][0]({ data: m.data, dims: m.dims }); delete jobs[m.id]; }
-        else if (m.type === 'error') {
-          if (!ready) { clearTimeout(fail); rej(new Error(m.msg)); }
-          else if (jobs[m.id]) { jobs[m.id][1](new Error(m.msg)); delete jobs[m.id]; }
-        }
-      };
-      var wb = wasm.slice(0), mb = model.buffer.slice(model.byteOffset, model.byteOffset + model.byteLength);
-      w.postMessage({ type: 'init', wasm: wb.buffer, wasmName: WASM, simd: SIMD, model: mb }, [wb.buffer, mb]);
-    });
-  }
+  // The model runs on the panel's own thread. It used to run in Web Workers, but AE 2027's embedded browser
+  // crashes when a worker ends (end of a run, Cancel, panel reload or close).
   // ONNX Runtime is only loaded into the panel when this fallback needs it (not at every panel start)
   function loadOrt() {
     if (window.ort) return Promise.resolve(window.ort);
@@ -140,14 +83,13 @@
       document.head.appendChild(sc);
     });
   }
-  function mainSession(wasm, model) {  // fallback: same interface, runs on the panel's thread
+  function mainSession(wasm, model) {
     return loadOrt().then(function (ort) { return mainSessionWith(ort, wasm, model); });
   }
   function mainSessionWith(ort, wasm, model) {
     ortOptions(ort, URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' })));
     return ort.InferenceSession.create(model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }).then(function (sess) {
       return {
-        worker: false,
         run: function (data, dims) {
           var f = {}; f[sess.inputNames[0]] = new ort.Tensor('float32', data, dims);
           return sess.run(f).then(function (o) { var t = o[sess.outputNames[0]]; return { data: t.data, dims: t.dims }; });
@@ -161,10 +103,7 @@
     sessions[key] = ensureRuntime(function (f) { onProgress(f * 0.1, 'Downloading runtime'); }).then(function (wasm) {
       return getFile(m.save, HF + m.file, function (f) { onProgress(0.1 + f * 0.9, 'Downloading model (' + m.mb + ' MB, once)'); }).then(function (model) {
         onProgress(1, 'Loading model…');
-        return workerSession(wasm, model).catch(function (e) {
-          console.warn('[depth] worker unavailable, running on the panel thread:', e && e.message);
-          return mainSession(wasm, model);
-        });
+        return mainSession(wasm, model);
       });
     });
     sessions[key].catch(function () { delete sessions[key]; });
@@ -281,7 +220,7 @@
     if (!d.mode) d.mode = 'current';
     if (!d.model) d.model = 'fast';
     if (!d.detail) d.detail = 'normal';
-    var info = null, busy = false, cancel = false, live = null;  // live: the running session (Cancel stops it)
+    var info = null, busy = false, cancel = false;
     var root = el('div', 'w gx dm');
     var head = el('div', 'dm-layer small', 'Reading the selected layer…');
     root.appendChild(head);
@@ -387,7 +326,6 @@
       stop(e);
       if (busy) {
         cancel = true; go.textContent = 'Cancelling…';
-        if (live && live.s.drop) { live.s.drop(); live.extra.forEach(function (x) { x.drop(); }); }
         return;
       }
       if (!info) return;
@@ -405,19 +343,13 @@
       var pngDone = function (p) { return ctx.query('depthReady', { path: p }).then(function (r) { return !!(r && r.ok && r.msg === '1'); }); };
 
       session(d.model, function (f, text) { progress(f * 0.1, text); }).then(function (s) {
-        sess = s; live = { s: s, extra: [] }; modelNote();
+        sess = s; modelNote();
         check();
         if (!B.inCEP || info.file) return;
         progress(0.1, 'Preparing the render…');
         return ctx.query('depthPrep', ids).then(function (r) { tempId = Number(hostOk(r, 'Prepare')) || 0; prepped = true; });
       }).then(function () {
-        // Video: several model workers work on different frames at once (one CPU core each); AE renders the
-        // frames one after another meanwhile. Results are finished (range easing, PNG, save) in frame order.
-        var cores = navigator.hardwareConcurrency || 4;
-        var lanes = t.length > 1 && sess.more ? Math.max(1, Math.min(t.length, d.model === 'best' ? 2 : 4, cores - 1)) : 1;
-        var pool = [sess], next = 0, finish = Promise.resolve(), single = t.length === 1;
-        var extra = [], mine = live;
-        for (var k = 1; k < lanes; k++) extra.push(sess.more().then(function (x) { if (live !== mine) { x.release(); return null; } pool.push(x); mine.extra.push(x); return x; }, function () { return null; }));
+        var next = 0, finish = Promise.resolve(), single = t.length === 1;
         var ahead = Promise.resolve();  // AE renders one frame at a time, in order
         function render(idx) {
           var name = 'f' + ('00000' + idx).slice(-5) + '.png';
@@ -434,17 +366,18 @@
           var f = 0.1 + 0.85 * done / t.length;
           if (single) return stage(f, 'Frame 1 / 1: ' + lbl);
           var eta = done ? ', ' + Math.round((Date.now() - t0) / done * (t.length - done) / 1000) + ' s left' : '';
-          stage(f, done + ' / ' + t.length + ' frames done (' + pool.length + ' at once' + eta + ')');
+          stage(f, done + ' / ' + t.length + ' frames done' + eta);
         }
-        function lane(worker) {
+        function lane() {
           if (next >= t.length) return Promise.resolve();
           var idx = next++, name = 'f' + ('00000' + idx).slice(-5) + '.png';
           check();
           status(info.file ? 'reading the image' : 'After Effects renders it');
           return render(idx).then(function (img) {
             check();
-            status('depth model' + (worker.worker ? '' : ' (the panel pauses)'));
-            return predict(worker, img, short);
+            status('depth model (the panel pauses)');
+            // let the status paint and a click on Cancel arrive before the model blocks the panel
+            return new Promise(function (r) { setTimeout(r, 30); }).then(function () { check(); return predict(sess, img, short); });
           }).then(function (dep) {
             finish = finish.then(function () {  // in frame order: the range easing needs the previous frame
               check();
@@ -463,13 +396,11 @@
               done++;
               status('');
             });
-            return lane(worker);
+            return lane();
           });
         }
-        var runs = [lane(sess)];
-        extra.forEach(function (p) { runs.push(p.then(function (x) { return x ? lane(x) : null; })); });
-        return Promise.all(runs).then(function () { return finish; }, function (err) {
-          failed = true;  // stop the other workers too
+        return lane().then(function () { return finish; }, function (err) {
+          failed = true;
           return finish.catch(function () {}).then(function () { throw err; });
         });
       }).then(function () {
@@ -492,8 +423,7 @@
         if (out && cancel) ctx.query('removeFolder', { dir: out });
         return cleanup();
       }).then(function () {
-        if (live) live.extra.forEach(function (x) { x.release(); });
-        busy = false; live = null; go.textContent = 'Generate Depth Map'; root.classList.remove('busy');
+        busy = false; go.textContent = 'Generate Depth Map'; root.classList.remove('busy');
         if (tmp) ctx.query('removeFolder', { dir: tmp });
       });
     });

@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.34 – Depth Map without workers
+
+**Fixed**
+- Reloading or closing the panel after a Depth Map still crashed it once. The model now runs on the panel's own thread, with no Web Worker. The panel pauses while a frame is computed, videos take longer, and less memory is kept.
+
+---
+
 ## 1.0.33 – Depth Map keeps the panel open
 
 **Fixed**
