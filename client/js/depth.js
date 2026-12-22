@@ -87,18 +87,20 @@
     '};'
   ].join('\n');
   var ORT_JS = (B.extPath || '').replace(/\\/g, '/') + '/client/lib/ort.wasm.min.js';
+  // Workers are never terminated: tearing one down crashes the whole panel in AE 2027's embedded browser.
+  // Extra workers (video) go back to `spare` after a run and are used again by the next one.
   function workerSession(wasm, model) {
     var src = B.fs.available ? B.fs.read(ORT_JS) : (window.__mmwOrtSource || null);  // the test page can inject it
     if (!src || typeof Worker === 'undefined') return Promise.reject(new Error('no worker'));
     return new Promise(function (res, rej) {
-      var w, wurl, jobs = {}, next = 1, ready = false;
+      var w, wurl, jobs = {}, next = 1, ready = false, spare = [];
       try {
         // one blob holding the runtime + the worker code (a worker on a file:// page cannot importScripts a blob)
         wurl = URL.createObjectURL(new Blob([src, '\n;', WORKER_SRC], { type: 'text/javascript' }));
         w = new Worker(wurl);
       } catch (e) { return rej(e); }
-      var fail = setTimeout(function () { if (!ready) { w.terminate(); rej(new Error('worker did not start')); } }, 60000);
-      w.onerror = function (e) { if (!ready) { clearTimeout(fail); w.terminate(); rej(new Error(e.message || 'worker error')); } };
+      var fail = setTimeout(function () { if (!ready) { rej(new Error('worker did not start')); } }, 60000);
+      w.onerror = function (e) { if (!ready) { clearTimeout(fail); rej(new Error(e.message || 'worker error')); } };
       w.onmessage = function (e) {
         var m = e.data;
         if (m.type === 'ready') {
@@ -108,16 +110,18 @@
             run: function (data, dims) {
               return new Promise(function (ok, no) { var id = next++; jobs[id] = [ok, no]; w.postMessage({ type: 'run', id: id, data: data, dims: dims }, [data.buffer]); });
             },
-            more: function () { return workerSession(wasm, model); },
-            kill: function () {  // Cancel: stop the worker now, the next run starts a fresh one
-              w.terminate();
+            more: function () {
+              if (spare.length) return Promise.resolve(spare.pop());
+              return workerSession(wasm, model).then(function (x) { x.release = function () { if (spare.indexOf(x) < 0) spare.push(x); }; return x; });
+            },
+            drop: function () {  // Cancel: forget the running jobs (the worker finishes its frame and is free again)
               Object.keys(jobs).forEach(function (id) { jobs[id][1](new Error('Cancelled')); });
               jobs = {};
             }
           });
         } else if (m.type === 'result' && jobs[m.id]) { jobs[m.id][0]({ data: m.data, dims: m.dims }); delete jobs[m.id]; }
         else if (m.type === 'error') {
-          if (!ready) { clearTimeout(fail); w.terminate(); rej(new Error(m.msg)); }
+          if (!ready) { clearTimeout(fail); rej(new Error(m.msg)); }
           else if (jobs[m.id]) { jobs[m.id][1](new Error(m.msg)); delete jobs[m.id]; }
         }
       };
@@ -383,7 +387,7 @@
       stop(e);
       if (busy) {
         cancel = true; go.textContent = 'Cancelling…';
-        if (live && live.kill) { live.s.kill(); delete sessions[live.key]; live.extra.forEach(function (x) { x.kill(); }); }
+        if (live && live.s.drop) { live.s.drop(); live.extra.forEach(function (x) { x.drop(); }); }
         return;
       }
       if (!info) return;
@@ -401,7 +405,7 @@
       var pngDone = function (p) { return ctx.query('depthReady', { path: p }).then(function (r) { return !!(r && r.ok && r.msg === '1'); }); };
 
       session(d.model, function (f, text) { progress(f * 0.1, text); }).then(function (s) {
-        sess = s; live = { s: s, key: d.model, kill: !!s.kill, extra: [] }; modelNote();
+        sess = s; live = { s: s, extra: [] }; modelNote();
         check();
         if (!B.inCEP || info.file) return;
         progress(0.1, 'Preparing the render…');
@@ -412,8 +416,8 @@
         var cores = navigator.hardwareConcurrency || 4;
         var lanes = t.length > 1 && sess.more ? Math.max(1, Math.min(t.length, d.model === 'best' ? 2 : 4, cores - 1)) : 1;
         var pool = [sess], next = 0, finish = Promise.resolve(), single = t.length === 1;
-        var extra = [];
-        for (var k = 1; k < lanes; k++) extra.push(sess.more().then(function (x) { pool.push(x); live.extra.push(x); return x; }, function () { return null; }));
+        var extra = [], mine = live;
+        for (var k = 1; k < lanes; k++) extra.push(sess.more().then(function (x) { if (live !== mine) { x.release(); return null; } pool.push(x); mine.extra.push(x); return x; }, function () { return null; }));
         var ahead = Promise.resolve();  // AE renders one frame at a time, in order
         function render(idx) {
           var name = 'f' + ('00000' + idx).slice(-5) + '.png';
@@ -488,7 +492,7 @@
         if (out && cancel) ctx.query('removeFolder', { dir: out });
         return cleanup();
       }).then(function () {
-        if (live) live.extra.forEach(function (x) { if (x.kill) x.kill(); });  // extra workers only live for one run
+        if (live) live.extra.forEach(function (x) { x.release(); });
         busy = false; live = null; go.textContent = 'Generate Depth Map'; root.classList.remove('busy');
         if (tmp) ctx.query('removeFolder', { dir: tmp });
       });

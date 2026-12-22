@@ -1,7 +1,8 @@
 {
-  "version": "1.0.32",
+  "version": "1.0.33",
   "date": "2026-12-22",
   "notes": [
+    "Depth Map no longer reloads the panel after a video or Cancel",
     "Export GIF no longer crashes the panel",
     "GIF and PNG are always exported at full resolution"
   ]

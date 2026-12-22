@@ -4,10 +4,17 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.33 – Depth Map keeps the panel open
+
+**Fixed**
+- **Depth Map** crashed the panel right after a video was imported, and on Cancel: stopping a Web Worker crashes AE 2027's embedded browser. Workers are now kept and used again by the next run, which also starts faster.
+
+---
+
 ## 1.0.32 – Export GIF works on After Effects 2027
 
 **Fixed**
-- **Export GIF** crashed the panel after rendering, before a file was written: the encoder's Web Worker crashes AE 2027's embedded browser. Encoding now runs in the panel in small slices; the panel keeps responding and Cancel works.
+- **Export GIF** crashed the panel after rendering, before a file was written: stopping the encoder's Web Worker crashes AE 2027's embedded browser. Encoding now runs in the panel in small slices; the panel keeps responding and Cancel works.
 - **Export GIF / PNG** came out half or quarter size when the comp was previewed at Half / Quarter. They now render at full resolution, then restore the preview setting.
 - The work area is read again when the export starts, and switching comps during an export no longer mixes their frames.
 - FPS is limited to 50: GIF cannot play faster, so 60 played too slowly.
