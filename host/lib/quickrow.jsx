@@ -108,6 +108,12 @@
         L.selected = true;
         return L;
     }
+    // Null, text and shape layers start at the current frame and run to the end of the comp.
+    function startAtPlayhead(c, L) {
+        L.startTime = c.time;
+        L.inPoint = c.time;
+        L.outPoint = c.duration;
+    }
     var lastColor = [0.5, 0.5, 0.5];
     T.addLayer = function (o) {
         var c = MMW.comp();
@@ -174,6 +180,7 @@
             default:
                 MMW.fail("Unknown layer type: " + k);
         }
+        if (k === "null" || k === "text" || k === "shape") startAtPlayhead(c, L);
         place(c, L);
         return L.name;
     };

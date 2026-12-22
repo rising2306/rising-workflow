@@ -1,7 +1,7 @@
 {
-  "version": "1.0.36",
+  "version": "1.0.37",
   "date": "2026-12-22",
   "notes": [
-    "Graph Editor always applies on release; Link and Auto buttons removed"
+    "Add: null, text and shape layers start at the current frame"
   ]
 }

@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.36";
+MMW.VERSION = "1.0.37";
 MMW.NULL_LABEL = 2;  // Yellow: AE gives nulls and text the same default label (Red)
 
 MMW.fail = function (msg) { throw new Error(msg); };

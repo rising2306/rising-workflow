@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.37 – Add at the current frame
+
+**Changed**
+- Add **Null / Text / Shape**: the new layer starts at the current frame and runs to the end of the comp. Solid, Adjustment, Camera and Light are unchanged.
+
+---
+
 ## 1.0.36 – The graph always applies
 
 **Removed**
