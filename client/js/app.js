@@ -289,6 +289,7 @@
 
   function itemNode(it, grid, u) {
     if (it.type === 'divider') return el('div', grid ? 'grid-divider' : 'list-divider');
+    if (it.type === 'heading') return el('div', 'row-heading', '<span>' + esc(itemLabel(it)) + '</span>');
     if (it.type === 'quickAccess') return qaBox('qa-block' + (grid ? ' grid' : ''), u || null, grid ? 'grid' : 'list');
     var cat = itemCat(it), label = itemLabel(it);
     var n = el(grid ? 'button' : 'div', grid ? 'tile' : 'row-item');
@@ -430,7 +431,7 @@
         });
       S.panelIds().forEach(function (uid) {
         S.flatItems(S.data.userPanels[uid].items).forEach(function (it) {
-          if (it.type === 'menu' || it.type === 'divider' || it.type === 'tool' || it.type === 'quickAccess') return;
+          if (it.type === 'menu' || it.type === 'divider' || it.type === 'heading' || it.type === 'tool' || it.type === 'quickAccess') return;
           if (itemLabel(it).toLowerCase().indexOf(q) < 0) return;
           var n = itemNode(it, false);
           n.insertAdjacentHTML('beforeend', '<span class="ri-cat">' + esc(S.data.userPanels[uid].name) + '</span>');
@@ -480,7 +481,7 @@
     S.data.upOrder.forEach(function (id, idx) {
       var u = S.data.userPanels[id];
       var r = el('button', 'm-row user');
-      r.innerHTML = '<span class="mr-ico">' + T.iconSvg('user') + '<i>' + (idx + 1) + '</i></span><span class="mr-name">' + esc(u.name) + '</span><span class="mr-count">' + u.items.filter(function (x) { return x.type !== 'divider'; }).length + '</span>';
+      r.innerHTML = '<span class="mr-ico">' + T.iconSvg('user') + '<i>' + (idx + 1) + '</i></span><span class="mr-name">' + esc(u.name) + '</span><span class="mr-count">' + u.items.filter(function (x) { return x.type !== 'divider' && x.type !== 'heading'; }).length + '</span>';
       r.title = u.name;
       r.addEventListener('click', function () { openSheet({ kind: 'user', id: id }); });
       r.addEventListener('contextmenu', function (e) { e.preventDefault(); userPanelMenu(id, e); });
@@ -637,7 +638,7 @@
   }
   function itemMenu(upId, it, e) {
     var u = S.data.userPanels[upId], idx = u.items.indexOf(it), into = [];
-    if (it.type !== 'menu' && it.type !== 'divider' && it.type !== 'quickAccess') {
+    if (it.type !== 'menu' && it.type !== 'divider' && it.type !== 'heading' && it.type !== 'quickAccess') {
       u.items.forEach(function (m) {
         if (m.type === 'menu') into.push({ label: itemLabel(m), onClick: function () { moveIntoMenu(u, it, m); } });
       });
@@ -656,7 +657,7 @@
       { label: 'Move up', disabled: idx === 0, onClick: function () { u.items.splice(idx - 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } },
       { label: 'Move down', disabled: idx === u.items.length - 1, onClick: function () { u.items.splice(idx + 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } }
     ].concat(into, [
-      { label: it.hl ? 'Remove highlight' : 'Highlight', disabled: it.type === 'divider' || it.type === 'quickAccess', onClick: function () { if (it.hl) delete it.hl; else it.hl = true; S.save(); render(); } },
+      { label: it.hl ? 'Remove highlight' : 'Highlight', disabled: it.type === 'divider' || it.type === 'heading' || it.type === 'quickAccess', onClick: function () { if (it.hl) delete it.hl; else it.hl = true; S.save(); render(); } },
       { header: 'Size in Layout view' }, { node: sizeChips(it) },
       '-',
       { label: it.type === 'menu' ? 'Delete menu (its tools stay in the panel)' : 'Delete', danger: true, onClick: function () { removeItem(u, it); } }
@@ -673,7 +674,7 @@
   // ---- tool menus: one cell that opens a group of tools ({ type: 'menu', label, icon, cat, items }) ----
   function moveIntoMenu(u, it, m) {
     var i = u.items.indexOf(it);
-    if (i < 0 || it === m || it.type === 'menu' || it.type === 'divider' || it.type === 'quickAccess') return;
+    if (i < 0 || it === m || it.type === 'menu' || it.type === 'divider' || it.type === 'heading' || it.type === 'quickAccess') return;
     u.items.splice(i, 1);
     delete it.x; delete it.r;  // its old cell is free now; taken out again, it finds a new one
     (m.items = m.items || []).push(it);
@@ -901,6 +902,7 @@
   var SLIM = { diskCache: true, addRow: true, alignRow: true, distributeRow: true, splitRow: true };  // one full-width line  // full editor: spans the whole row, height fits its content
   var DEFAULT_SIZE = { easyKeyframes: [2, 2], easings: [2, 1], moveAnchor: [2, 2], sequencer: [2, 1], align: [2, 2] };
   function cellSize(it) {
+    if (it.type === 'heading') return [99, 1];  // always the whole line
     var t = it.type === 'tool' ? T.get(it.tool) : null, d = (t && t.widget && DEFAULT_SIZE[t.widget]) || [1, 1];
     return [it.w || d[0], it.h || d[1]];
   }
@@ -1032,6 +1034,7 @@
       Array.prototype.forEach.call(grid.children, function (c) {
         if (c.classList.contains('q-add')) { c.style.gridRow = 'span 2'; return; }
         if (!c.dataset.w) return;
+        if (c.dataset.heading) { c.style.gridColumn = '1 / -1'; c.style.gridRow = 'span 1'; return; }
         if (c.dataset.slim) { c.style.gridColumn = '1 / -1'; c.style.gridRow = 'span ' + (half >= 22 ? 1 : 2); return; }
         if (c.dataset.qa) return fitQA(c, cols, cell, gap, half);
         if (c.dataset.full) return fitFull(c, cols, cell, gap, half);
@@ -1154,6 +1157,8 @@
     var t = it.type === 'tool' ? T.get(it.tool) : null, sz = cellSize(it), n;
     if (it.type === 'quickAccess') {
       n = qaBox('q-cell q-qa', u || null, 'layout'); n.dataset.qa = 1;
+    } else if (it.type === 'heading') {
+      n = el('div', 'q-cell q-heading', '<span>' + esc(itemLabel(it)) + '</span>'); n.dataset.heading = 1;
     } else if (t && t.widget && INLINE[t.widget]) {
       n = el('div', 'q-cell q-widget wq-' + t.widget);
       n.appendChild(W[INLINE[t.widget]](S.widgetData(t.id), widgetCtx(t)));

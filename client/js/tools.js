@@ -371,6 +371,7 @@
     { type: 'effect', name: 'Effect', icon: 'effect', desc: 'Effect name or matchName' },
     { type: 'command', name: 'Menu Command', icon: 'command', desc: 'AE menu command name or command ID' },
     { type: 'menu', name: 'Tool Menu', icon: 'folder', desc: 'One cell that opens a group of tools (right-click a tool ▸ Move into menu)' },
+    { type: 'heading', name: 'Heading', icon: 'cat-text', desc: 'Small text above a row of tools' },
     { type: 'divider', name: 'Divider', icon: 'divider', desc: 'A line separating groups' },
     { type: 'quickAccess', name: 'Quick Access', icon: 'quickAccess', desc: 'Fills itself with your 10 most used tools' }
   ];

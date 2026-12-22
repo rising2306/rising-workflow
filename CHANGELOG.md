@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.30 – Headings
+
+**Added**
+- New item type **Heading**: small text with a line above a row of tools. Right-click it > Edit to rename.
+
+---
+
 ## 1.0.29 – Highlighted tools
 
 **Added**

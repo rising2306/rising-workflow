@@ -325,6 +325,12 @@ body.size-l { --qc: 56px; }
 .q-tile:hover { background: var(--surface-2); border-color: rgba(var(--cat-rgb, var(--accent-rgb)), .5); }
 .q-tile:active { background: rgba(var(--cat-rgb, var(--accent-rgb)), .2); }
 .q-lbl { font-size: calc(var(--fs) - 2px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; }
+/* heading: small text above a row */
+.q-heading, .row-heading { display: flex; align-items: flex-end; gap: 7px; padding: 0 2px 1px; background: transparent; border: 0; color: var(--muted);
+  font-size: calc(var(--fs) - 2px); font-weight: 600; line-height: 1.2; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.q-heading::after, .row-heading::after { content: ''; flex: 1; height: 1px; margin-bottom: 5px; background: var(--line); }
+.row-heading { grid-column: 1 / -1; padding: 7px 6px 3px; }
+.q-heading .q-resize { display: none; }
 /* highlighted tile (right-click > Highlight): for the tools used all day */
 .q-tile.q-hl, body.native .q-tile.q-hl { flex-direction: row; gap: 8px; background: var(--hl, var(--accent)); border-color: transparent; }
 .q-tile.q-hl:hover, body.native .q-tile.q-hl:hover { background: var(--hl, var(--accent)); border-color: transparent; filter: brightness(1.12); }

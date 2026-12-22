@@ -1,8 +1,7 @@
 {
-  "version": "1.0.29",
+  "version": "1.0.30",
   "date": "2026-12-22",
   "notes": [
-    "Highlight a tool: right-click > Highlight",
-    "New tool: Null for Each Layer"
+    "Headings: small text above a row of tools (Add Item > Heading)"
   ]
 }
