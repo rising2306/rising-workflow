@@ -58,7 +58,6 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
 ### Rising Tools (Panel 1)
 `Window ▸ Extensions ▸ Rising Tools` is the main tool panel, kept apart from user panels (its own row in the main panel; right-click ▸ **Reset to default layout**). Default layout, top to bottom:
-- **Contact**: Facebook / Instagram / Behance of the author (opens in the browser).
 - **Disk cache** meter (% of the max size set in Preferences ▸ Media & Disk Cache; click to refresh) + **Purge** (all memory caches; Alt = also empty the disk cache, AE asks to confirm).
 - **Graph Editor** (full), **Quick Access** (10 most used tools).
 - **Add** row: Solid (Solid Settings: name, size = comp size, color; Alt: instant solid in the last color), Adjustment, Null, Camera (Alt: with a 3D control null), Light, Text (centered paragraph, anchor in the middle, at the comp center), Shape (Alt: empty) - added above the selected layer.
@@ -93,7 +92,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - Files: PNGs in *Rising Depth* next to the saved project (Desktop when unsaved).
 
 ### Updates
-- **Update** button (arrow, right of the Contact icons in Rising Tools). A few seconds after After Effects starts, one panel checks GitHub (`version.json` on the main branch); when a newer version exists the button gets a dot and a dialog asks **Later** / **Update now**. The button also checks on demand.
+- **Update** button (arrow, top row of Rising Tools). A few seconds after After Effects starts, one panel checks GitHub (`version.json` on the main branch); when a newer version exists the button gets a dot and a dialog asks **Later** / **Update now**. The button also checks on demand.
 - Update now downloads the main branch zip and copies it over the installed extension folder (macOS: curl + ditto, Windows: PowerShell + robocopy). The folder is mirrored: files the new version no longer has are deleted, except in `library/` (your scripts) and `presets/` (your presets), which only receive new files. Settings (userData) and `Documents/Rising Workflow/Scripts` are outside the extension and untouched. A git checkout is updated with `git pull --ff-only`. The panels reload afterwards; restart After Effects if something looks off.
 - An extension installed for all users (read-only folder): on Windows the update asks for administrator permission (UAC prompt); on macOS reinstall it in the user extensions folder.
 - **Publishing an update:** push the changes to main, then raise `version` in `version.json` (and list the changes in `notes`). Users are only offered a version higher than theirs.

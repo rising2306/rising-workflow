@@ -8,6 +8,7 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 **Changed**
 - The extension is now called **Rising Workflow**: panel names, menus, dialogs, output folders and generated expressions.
+- Rising Tools: the Contact links are gone; the top row shows the version and the Update button.
 - Kept as they were, so nothing is lost: the extension IDs (saved workspaces), the settings folder, and the old tags in projects made before the rename.
 
 ---
