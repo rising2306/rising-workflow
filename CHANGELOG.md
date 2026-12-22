@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.22 – Subtitle icon
+
+**Added**
+- New icon for items: subtitle.
+
+---
+
 ## 1.0.21 – Fade, glow and trim icons
 
 **Added**

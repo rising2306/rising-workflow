@@ -125,6 +125,7 @@
     glow: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
     trimForward: '<circle cx="5" cy="12" r="2.5"/><path d="M7.5 12H21M16 7l5 5-5 5"/>',
     trimBackward: '<circle cx="19" cy="12" r="2.5"/><path d="M16.5 12H3M8 7l-5 5 5 5"/>',
+    subtitle: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6.5 15h5M14 15h3.5M6.5 11.5h2M11 11.5h6.5"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
         area: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10" stroke-dasharray="2.5 2.5"/>',
     spotBlur: '<circle cx="9" cy="10" r="4"/><circle cx="16" cy="15" r="3"/><path d="M3 3h18v18H3z" stroke-dasharray="1.5 3"/>',
