@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.41 – Add row order
+
+**Changed**
+- Add row: Solid, Shape, Text, Null, Adj, Cam, Light.
+
+---
+
 ## 1.0.40 – Shape to Path
 
 **Added**
