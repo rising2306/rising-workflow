@@ -71,7 +71,7 @@
     function select(opts) { var s = el('select', 'input'); opts.forEach(function (v) { var op = el('option', null, v[1]); op.value = v[0]; s.appendChild(op); }); return s; }
     function num(min, max, step) { var i = el('input', 'input'); i.type = 'number'; i.min = min; i.max = max; i.step = step || 1; return i; }
     field('width', 'Width', select([[0, 'Comp size'], [1080, '1080 px'], [800, '800 px'], [640, '640 px'], [480, '480 px'], [320, '320 px'], [240, '240 px']]));
-    field('fps', 'FPS', num(1, 60));
+    field('fps', 'FPS', num(1, 50));  // GIF delays are whole 1/100 s and players need at least 2: 50 fps is the maximum
     field('colors', 'Colors', select([[256, '256'], [128, '128'], [64, '64'], [32, '32'], [16, '16']]));
     field('dither', 'Dither %', num(0, 100, 10));
     field('tolerance', 'Tolerance', num(0, 30));
@@ -95,7 +95,7 @@
     function plan() {
       if (!comp) return null;
       var start = d.range === 'work' ? comp.workStart : 0, dur = d.range === 'work' ? comp.workDuration : comp.duration;
-      var fps = Math.max(1, Math.min(60, o.fps || 15)), n = Math.max(1, Math.floor(dur * fps + 1e-6));
+      var fps = Math.max(1, Math.min(50, o.fps || 15)), n = Math.max(1, Math.floor(dur * fps + 1e-6));
       var w = o.width && o.width < comp.w ? o.width : comp.w, h = Math.max(1, Math.round(comp.h * w / comp.w)), capped = false;
       // too many pixels to keep in memory: scale the GIF down until it fits (instead of refusing to export)
       if (n * w * h > MAX_PIXELS) {
@@ -113,7 +113,10 @@
       if (p.capped) est.textContent += ' (scaled down to fit in memory)';
     }
     function progress(f, text) { bar.firstChild.style.width = Math.round(f * 100) + '%'; status.textContent = text; }
-    info(ctx).then(function (c) { comp = c; estimate(); }).catch(function (e) { est.textContent = e.message; });
+    function refresh() { return info(ctx).then(function (c) { comp = c; estimate(); return c; }); }
+    refresh().catch(function (e) { est.textContent = e.message; });
+    // the comp or its work area may change while this dialog is open
+    root.addEventListener('mouseenter', function () { if (!busy) refresh().catch(function (e) { est.textContent = e.message; }); });
 
     // PNG file -> scaled RGBA over the comp background
     var canvas = document.createElement('canvas'), g = canvas.getContext('2d', { willReadFrequently: true });
@@ -154,35 +157,18 @@
     }
     var wait = function () { return new Promise(function (r) { setTimeout(r, 0); }); };
 
-    // GIF encoding in a Web Worker built from client/js/gif.js (read through cep.fs); the frames are
-    // transferred, not copied. Without CEP file access or Worker it runs on the panel thread.
-    var encoder = null;
-    var WORKER = 'self.onmessage=function(e){try{var m=e.data,fr=m.frames.map(function(b){return new Uint8ClampedArray(b)});' +
-      'var r=GIF.encode(fr,m.w,m.h,m.o);postMessage({bytes:r.bytes,frames:r.frames,colors:r.colors},[r.bytes.buffer]);}' +
-      'catch(err){postMessage({error:String(err&&err.message||err)})}};';
-    function encodeAsync(frames, w, h, opts) {
-      var src = B.fs.available && B.extPath ? B.fs.read(B.extPath.replace(/\\/g, '/') + '/client/js/gif.js') : (window.__mmwGifSource || null);
-      var worker = null;
-      if (src && typeof Worker !== 'undefined') {
-        try { worker = new Worker(URL.createObjectURL(new Blob(['var window=self;\n', src, '\n;', WORKER], { type: 'text/javascript' }))); } catch (e) { worker = null; }
-      }
-      if (!worker) return wait().then(function () { return window.GIF.encode(frames, w, h, opts); });
-      encoder = worker;
-      return new Promise(function (res, rej) {
-        worker.onmessage = function (e) { worker.terminate(); encoder = null; if (e.data.error) rej(new Error(e.data.error)); else res(e.data); };
-        worker.onerror = function (e) { worker.terminate(); encoder = null; rej(new Error(e.message || 'GIF encoder failed')); };
-        worker.__reject = rej;
-        worker.postMessage({ frames: frames.map(function (f) { return f.buffer; }), w: w, h: h, o: opts }, frames.map(function (f) { return f.buffer; }));
-      });
-    }
-
+    var reading = false;
     go.addEventListener('click', function (e) {
       stop(e);
       if (busy) {
         cancel = true;
-        if (encoder) { encoder.terminate(); if (encoder.__reject) encoder.__reject(new Error('Cancelled')); encoder = null; }
         return;
       }
+      if (reading) return;
+      reading = true;
+      refresh().then(function () { reading = false; start(); }, function (err) { reading = false; progress(0, err.message); });
+    });
+    function start() {
       var p = plan(); if (!p) return;
       var name = comp.name.replace(/[\\/:*?"<>|]/g, '_') + '.gif', out = null;
       if (B.fs.available) {
@@ -192,14 +178,14 @@
       }
       busy = true; cancel = false; go.textContent = 'Cancel'; result.innerHTML = '';
       var base = out ? out.replace(/[\\/][^\\/]*$/, '') : (comp.dir || comp.temp);
-      var dir = base ? base + '/RisingGIF_' + Date.now() : '', frames = [], i = 0, asked = {}, t0 = Date.now();
+      var dir = base ? base + '/RisingGIF_' + Date.now() : '', compId = comp.id, renders = [], frames = [], i = 0, asked = {}, t0 = Date.now();
       // AE renders one frame per call; the next frame is already asked for while the panel reads this one
       var ask = function (k) {
         if (k >= p.n || asked[k]) return;
-        asked[k] = ctx.query('gifFrames', { dir: dir, start: p.start, fps: p.fps, from: k, to: k }).then(function (r) {
+        asked[k] = ctx.query('gifFrames', { comp: compId, dir: dir, start: p.start, fps: p.fps, from: k, to: k }).then(function (r) {
           if (!r || !r.ok) throw new Error(r ? r.msg : 'Render failed');
         });
-        asked[k].catch(function () {});
+        renders.push(asked[k].catch(function () {}));
       };
       var step = function () {
         if (cancel) throw new Error('Cancelled');
@@ -214,12 +200,18 @@
         } else job = wait().then(function () { frames[i] = new Uint8ClampedArray(fakeFrame(i, p)); });
         return job.then(function () { i++; return step(); });
       };
-      Promise.resolve().then(step).then(function () {
+      // full resolution while exporting: AE saves frames at the comp's preview resolution (Half, Quarter…)
+      Promise.resolve(B.inCEP ? ctx.query('exportBegin', { comp: compId }) : null).then(function (r) {
+        if (r && !r.ok) throw new Error(r.msg);
+      }).then(step).then(function () {
         progress(0.75, 'Encoding ' + p.n + ' frames…');
         return wait();
       }).then(function () {
         t0 = Date.now();
-        return encodeAsync(frames, p.w, p.h, { colors: o.colors, dither: (o.dither || 0) / 100, tolerance: o.tolerance || 0, fps: p.fps, loop: d.loop ? 0 : 1 });
+        return window.GIF.encodeAsync(frames, p.w, p.h, { colors: o.colors, dither: (o.dither || 0) / 100, tolerance: o.tolerance || 0, fps: p.fps, loop: d.loop ? 0 : 1 }, function (f) {
+          if (cancel) throw new Error('Cancelled');
+          progress(0.75 + 0.2 * f, 'Encoding ' + p.n + ' frames… ' + Math.round(f * 100) + '%');
+        });
       }).then(function (r) {
         frames = null;
         if (cancel) throw new Error('Cancelled');
@@ -240,10 +232,15 @@
       }).catch(function (err) {
         progress(0, err.message);
       }).then(function () {
-        busy = false; go.textContent = 'Export GIF…'; frames = [];
-        if (dir) ctx.query('removeFolder', { dir: dir });
+        frames = [];
+        return Promise.all(renders).then(function () { return B.inCEP ? ctx.query('exportEnd', { comp: compId }) : null; }).catch(function () {});
+      }).then(function () {
+        busy = false; go.textContent = 'Export GIF…';
+        if (!dir) return;
+        ctx.query('removeFolder', { dir: dir });
+        setTimeout(function () { ctx.query('removeFolder', { dir: dir }); }, 2500);  // a frame AE was still writing when cancelled
       });
-    });
+    }
     estimate();
     return root;
   };

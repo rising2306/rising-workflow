@@ -1,7 +1,8 @@
 {
-  "version": "1.0.31",
+  "version": "1.0.32",
   "date": "2026-12-22",
   "notes": [
-    "New nulls get a yellow label"
+    "Export GIF no longer crashes the panel",
+    "GIF and PNG are always exported at full resolution"
   ]
 }

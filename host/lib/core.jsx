@@ -1,12 +1,12 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.31";
+MMW.VERSION = "1.0.32";
 MMW.NULL_LABEL = 2;  // Yellow: AE gives nulls and text the same default label (Red)
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
 // Read-only calls: they change nothing in the project, so they skip the undo group.
 MMW.READ_ONLY = { diskCacheInfo: 1, exportInfo: 1, readEase: 1, hostInfo: 1, listLibrary: 1, openScriptsFolder: 1,
-    revealFile: 1, removeFolder: 1, gifFrames: 1, exportPng: 1, purgeCache: 1, revealProjectFolder: 1, revealLayerSource: 1,
+    revealFile: 1, removeFolder: 1, gifFrames: 1, exportPng: 1, exportBegin: 1, exportEnd: 1, purgeCache: 1, revealProjectFolder: 1, revealLayerSource: 1,
     depthInfo: 1, depthFrames: 1, depthReady: 1,
     pathVisualizer: 1 };  // Path Visualizer opens its own undo groups
 

@@ -9,7 +9,7 @@
  *  5. Frames with no change are merged into the previous frame's delay.
  *  6. LZW with variable code size (2-12 bits), 255-byte sub-blocks, NETSCAPE2.0 looping.
  *
- * API: GIF.encode(frames, w, h, opts) -> Uint8Array
+ * API: GIF.encode(frames, w, h, opts) -> { bytes: Uint8Array, frames, colors };  GIF.encodeAsync(..., tick) -> Promise of the same
  *   frames: [Uint8ClampedArray RGBA (w*h*4)], opts: { colors, dither, tolerance, fps, loop }
  */
 (function () {
@@ -201,7 +201,8 @@
   }
 
   // ---------------------------------------------------------------- encoder
-  function encode(frames, W, H, o) {
+  // A generator: yields its progress (0..1) after each frame, so the panel can encode in small slices.
+  function* steps(frames, W, H, o) {
     o = o || {};
     var maxColors = Math.max(2, Math.min(256, o.colors || 256));
     var tol = o.tolerance || 0, tol2 = tol * tol * 3;
@@ -219,11 +220,13 @@
     var tableBits = 1; while ((1 << tableBits) < pal.length + (useDelta ? 1 : 0)) tableBits++;
     var minCode = Math.max(2, tableBits);
 
+    yield 0.05;
     // 2) frames -> {x, y, w, h, data, delay} with delta + crop + merge
     var cs = 100 / (o.fps || 25), carry = 0;
     var ref = new Uint8ClampedArray(W * H * 3);  // source color of each pixel when it was last written
     var out = [];
     for (f = 0; f < frames.length; f++) {
+      if (f) yield 0.05 + 0.7 * f / frames.length;
       carry += cs; var delay = Math.round(carry); carry -= delay;
       var src = frames[f], ix = mapFrame(src, W, H, m, o.dither || 0);
       if (f === 0 || !useDelta) {
@@ -266,10 +269,35 @@
       w.byte(0x21); w.byte(0xF9); w.byte(4); w.byte((1 << 2) | (fr2.trans ? 1 : 0)); w.word(Math.max(2, fr2.delay)); w.byte(fr2.trans ? TRANS : 0); w.byte(0);
       w.byte(0x2C); w.word(fr2.x); w.word(fr2.y); w.word(fr2.w); w.word(fr2.h); w.byte(0);
       lzw(w, fr2.data, minCode);
+      yield 0.75 + 0.25 * (f + 1) / out.length;
     }
     w.byte(0x3B);
     return { bytes: w.result(), frames: out.length, colors: pal.length };
   }
 
-  window.GIF = { encode: encode, quantize: wuQuantize };
+  function encode(frames, W, H, o) {
+    var it = steps(frames, W, H, o), r;
+    do r = it.next(); while (!r.done);
+    return r.value;
+  }
+  // Encodes on the panel's own thread in ~40 ms slices, so the panel keeps painting and Cancel works.
+  // (MessageChannel between slices: timers are slowed down to 1 per second in a hidden panel.)
+  // tick(progress) runs between slices; throwing in it stops the encoder.
+  function encodeAsync(frames, W, H, o, tick) {
+    var it = steps(frames, W, H, o), ch = new MessageChannel();
+    return new Promise(function (res, rej) {
+      ch.port1.onmessage = function () {
+        try {
+          var t0 = Date.now(), r;
+          do r = it.next(); while (!r.done && Date.now() - t0 < 40);
+          if (r.done) { ch.port1.close(); return res(r.value); }
+          if (tick) tick(r.value);
+          ch.port2.postMessage(0);
+        } catch (e) { ch.port1.close(); rej(e); }
+      };
+      ch.port2.postMessage(0);
+    });
+  }
+
+  window.GIF = { encode: encode, encodeAsync: encodeAsync, quantize: wuQuantize };
 })();

@@ -29,11 +29,29 @@
         if (!waitFile(file, 20000)) MMW.fail("After Effects did not write " + file.fsName);
     }
 
+    function compOf(o) {
+        var c = o && o.comp ? app.project.itemByID(o.comp) : MMW.comp();
+        if (!c || !(c instanceof CompItem)) MMW.fail("The comp was removed");
+        return c;
+    }
+    // saveFrameToPng follows the comp's preview resolution (Half -> half-size image): full while exporting, then back.
+    var kept = {};
+    T.exportBegin = function (o) {
+        var c = compOf(o), r = c.resolutionFactor;
+        if (r[0] !== 1 || r[1] !== 1) { kept[c.id] = [r[0], r[1]]; c.resolutionFactor = [1, 1]; }
+        return "";
+    };
+    T.exportEnd = function (o) {
+        var c = compOf(o), r = kept[c.id];
+        if (r) { delete kept[c.id]; c.resolutionFactor = r; }
+        return "";
+    };
+
     // Comp info for the export dialogs (hand-built JSON: ExtendScript has no JSON object)
     T.exportInfo = function () {
         var c = MMW.comp(), fr = c.frameRate, bg = c.bgColor;
         return "{" + [
-            '"name":' + q(c.name), '"w":' + c.width, '"h":' + c.height, '"fps":' + fr,
+            '"id":' + c.id, '"name":' + q(c.name), '"w":' + c.width, '"h":' + c.height, '"fps":' + fr,
             '"duration":' + c.duration, '"time":' + c.time, '"frame":' + Math.round(c.time * fr),
             '"workStart":' + c.workAreaStart, '"workDuration":' + c.workAreaDuration,
             '"bg":[' + bg[0] + "," + bg[1] + "," + bg[2] + "]",
@@ -47,7 +65,8 @@
         var c = MMW.comp();
         var file = o.path ? new File(o.path) : new File(defaultDir().fsName + "/" + safe(c.name) + "_f" + Math.round(c.time * c.frameRate) + ".png");
         if (!/\.png$/i.test(file.name)) file = new File(file.fsName + ".png");
-        render(c, c.time, file);
+        T.exportBegin({ comp: c.id });
+        try { render(c, c.time, file); } finally { T.exportEnd({ comp: c.id }); }
         if (o.alt) file.parent.execute();  // Alt: reveal the folder
         return "PNG saved: " + file.fsName;
     };
@@ -55,7 +74,7 @@
     // Renders frames o.from..o.to (inclusive) of a sequence starting at o.start seconds, o.fps apart,
     // into o.dir as f00000.png... The panel calls this in small batches to show progress.
     T.gifFrames = function (o) {
-        var c = MMW.comp(), dir = new Folder(o.dir);
+        var c = compOf(o), dir = new Folder(o.dir);  // always the comp the export started with
         if (!dir.exists) dir.create();
         var n = 0;
         for (var i = o.from; i <= o.to; i++) {
