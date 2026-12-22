@@ -75,12 +75,9 @@
   //  Speed view: like Motion - the curve follows the pointer's position (click or drag anywhere).
   //    Left half: across = Out, down = In. Right half: across from the right edge = In, down = Out.
   //    Dark middle strip: down = both. Shift = one axis, Ctrl/Cmd = fine, Alt or Link = symmetric.
-  //  Both: the drag continues anywhere in the panel and ends on release, leaving the panel or blur;
+  //  Both: the drag continues anywhere in the panel and ends on release;
   //  double-click resets; release applies when Auto is on.
   // Detail strip under the graph: [Out ›] [‹ In]; Apply / In / Out / Linear / Hold buttons at the bottom.
-  // One set of window/document listeners for all graph editors: they forward to the one being dragged.
-  var activeGE = null;
-  window.addEventListener('blur', function () { if (activeGE) activeGE.end(); });
   function graphEditor(d, ctx) {
     initCurve(d);
     var root = el('div', 'w ge');
@@ -210,9 +207,11 @@
         pointCurve(sp0[0], sp0[1], e.altKey);
       }
       document.body.classList.add('ge-dragging');
-      activeGE = { end: function () { if (drag) endDrag(); } };
-      docMove = function (ev) { onMove(ev); };
-      docUp = function () { endDrag(); };
+      // AE blurs the panel (and sends a mouseleave) for a moment when the press comes from another panel:
+      // only a released button ends the drag. A release that was missed shows in the next move.
+      var held = !!(e.buttons & 1), gone = function (ev) { return held && !(ev.buttons & 1); };
+      docMove = function (ev) { if (gone(ev)) endDrag(); else onMove(ev); };
+      docUp = function (ev) { if (ev.type === 'mouseup' ? ev.button === 0 : gone(ev)) endDrag(); };
       document.addEventListener('mousemove', docMove, true);
       document.addEventListener('mouseup', docUp, true);
       document.documentElement.addEventListener('mouseleave', docUp);
@@ -272,7 +271,7 @@
       document.body.classList.remove('ge-dragging');
       if (!drag) return;
       var moved = drag.moved;
-      drag = null; ghost = null; activeGE = null;
+      drag = null; ghost = null;
       draw(); ctx.save();
       if (moved && d.auto) autoApply();
     }

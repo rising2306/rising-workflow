@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.25 – First drag on the graph
+
+**Fixed**
+- Graph Editor: the first drag after working in another AE panel no longer stops at the press.
+
+---
+
 ## 1.0.24 – Speed graph drags like Motion
 
 **Changed**
