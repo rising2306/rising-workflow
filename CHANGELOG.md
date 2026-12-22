@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.38 – One button per loop type
+
+**Added**
+- **Loop Cycle / Ping-pong / Offset / Continue**: each loopOut type has its own button, no modifier keys to remember. Key Looper still works as before.
+
+---
+
 ## 1.0.37 – Add at the current frame
 
 **Changed**

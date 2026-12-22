@@ -4,7 +4,7 @@ An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets
 
 Based on [MenMen Workflow](https://github.com/hdhai03/menmen-workflow) by hdhai03.
 
-## Features (v1.0.37)
+## Features (v1.0.38)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -32,12 +32,12 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
   - Back up / Restore / Reset.
 - Settings are saved to `<userData>/MenMenWorkflow/settings.json` and synced across all panels.
 
-### 145 tools in 12 categories
+### 149 tools in 12 categories
 | Category | Tools |
 |---|---|
 | Selection (23) | Select Nulls / 3D / Lights (Alt: cameras) / Precomps / Shape / Text / Audio / Guide / Adjustment, Inverse, Every Nth, Odd/Even, Above, Below, Children, Parents, Hierarchy, Random, At Frame, Matching Property, All Paths / Fills / Strokes |
 | Layers (20) | Align & Distribute, Arrange Grid, Stare, Parent to Null, Parent to First / Above / Selection Order, Unparent, Offset Layers, Duplicate, Rename, Layer Colors, Lock All, Shy, Solo (Timeline), Visibility, Reset Transform, Trim, Set Anchor Point, Collect Colors |
-| Keyframes (12) | Clone, Clone & Mirror, Align to Playhead / In-Out / Left-Right, Offset, Time-Reverse, Snap to Frames, Clean, Copy/Paste Values, Key Looper |
+| Keyframes (16) | Clone, Clone & Mirror, Align to Playhead / In-Out / Left-Right, Offset, Time-Reverse, Snap to Frames, Clean, Copy/Paste Values, Key Looper, Loop Cycle / Ping-pong / Offset / Continue |
 | Easing (6) | Graph Editor (value + speed graph), Easing Presets (Sine…Back × In/Out/InOut), Easings Manager, Copy/Paste Easing, Reverse Easing |
 | Composition (13) | Auto Crop, Crop Comp to Layer, Trash Disabled, Auto Trim, Pre-Compose, Decompose, Duplicate Comps, Batch Comp Settings, Audio to Precomps, Spot Blur, Black/Gray/White BG |
 | Project (6) | Project Cleanup, Organize Project, Folder Structure, Reveal Project Folder, Reveal Layer Source, Proxy Manager |
@@ -153,7 +153,7 @@ Expression-driven tools add sliders so you can tweak them later (Wiggle Freq/Amp
 CSXS/manifest.xml      main panel + 4 sub panels, AE 22.0+, CSXS 9.0
 client/                panel UI (plain HTML/CSS/JS, no build step)
   js/bridge.js         evalScript, events, file system (window.__adobe_cep__ / window.cep.fs)
-  js/tools.js          12 categories + 126 tools (name, icon, description, modifiers, parameters)
+  js/tools.js          12 categories + 130 tools (name, icon, description, modifiers, parameters)
   js/store.js          favorites, user panels, sub panel slots, parameters; file storage + sync
   js/widgets.js        Keyframe Assistant, Easing Presets, Easings Manager, Offset Layers, Set Anchor
   js/ui.js             menu, dialog, toast

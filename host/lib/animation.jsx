@@ -186,7 +186,7 @@
     // Click: cycle, Alt: pingpong, Ctrl: continue, Shift: offset.
     T.loop = function (o) {
         var c = MMW.comp(), props = MMW.selProps(c), n = 0;
-        var type = o.alt ? "pingpong" : (o.ctrl ? "continue" : (o.shift ? "offset" : "cycle"));
+        var type = o.mode || (o.alt ? "pingpong" : (o.ctrl ? "continue" : (o.shift ? "offset" : "cycle")));
         if (!props.length) MMW.fail("Select properties (e.g. Position, Rotation...).");
         for (var i = 0; i < props.length; i++) {
             var p = props[i].prop;
