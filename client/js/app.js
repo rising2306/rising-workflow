@@ -656,6 +656,7 @@
       { label: 'Move up', disabled: idx === 0, onClick: function () { u.items.splice(idx - 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } },
       { label: 'Move down', disabled: idx === u.items.length - 1, onClick: function () { u.items.splice(idx + 1, 0, u.items.splice(idx, 1)[0]); S.save(); render(); } }
     ].concat(into, [
+      { label: it.hl ? 'Remove highlight' : 'Highlight', disabled: it.type === 'divider' || it.type === 'quickAccess', onClick: function () { if (it.hl) delete it.hl; else it.hl = true; S.save(); render(); } },
       { header: 'Size in Layout view' }, { node: sizeChips(it) },
       '-',
       { label: it.type === 'menu' ? 'Delete menu (its tools stay in the panel)' : 'Delete', danger: true, onClick: function () { removeItem(u, it); } }
@@ -1169,6 +1170,9 @@
       });
     }
     if (it.type === 'menu') n.classList.add('q-menu');
+    if (it.hl) {  // highlighted: filled with its own color (hl = '#rrggbb') or the accent color
+      n.classList.add('q-hl'); if (typeof it.hl === 'string') n.style.setProperty('--hl', it.hl);
+    }
     if (t || itemCat(it)) catStyle(n, itemCat(it)); else if (it.type !== 'quickAccess') n.classList.add('custom');
     n.dataset.w = sz[0];
     if (t && t.widget && FULL_WIDTH[t.widget]) { n.dataset.full = 1; n.classList.add('q-full'); }

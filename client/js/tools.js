@@ -57,6 +57,7 @@
     removeArtboards: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/>',
     createLimb: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 16C5 4 19 4 19 16"/>',
     positionTrace: '<path d="M3 19c3-1 4-8 8-8s4 6 10-6" stroke-dasharray="2 2.5"/><circle cx="21" cy="5" r="2"/>',
+    nullEach: '<rect x="3" y="3" width="8" height="8"/><path d="M3 3l8 8M11 3l-8 8"/><rect x="13" y="13" width="8" height="8"/><path d="M13 13l8 8M21 13l-8 8"/>',
     addNull: '<rect x="4" y="4" width="16" height="16"/><path d="M4 4l16 16M20 4L4 20"/>',
     getColors: '<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/>',
     moveAnchor: '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
@@ -170,6 +171,7 @@
 
     // ---------------- Layers ----------------
     { id: 'addNull', name: 'Parent to Null', cat: 'layers', desc: 'Click - Add one Null in the middle of all selected layers (no layer selected: in the middle of the comp).', mods: { alt: 'Create a classic Null without an offset center.', shift: 'Add Null to each selected layer.' } },
+    { id: 'nullEach', name: 'Null for Each Layer', cat: 'layers', host: 'addNull', opts: { shift: true }, icon: 'nullEach', desc: 'Adds one Null to each selected layer and parents the layer to it.' },
     { id: 'parentToFirst', name: 'Parent to First Selected', cat: 'layers', icon: 'parent', desc: 'Parents the other layers to the first selected layer.' },
     { id: 'parentToAbove', name: 'Parent to Above Layer', cat: 'layers', icon: 'parent', desc: 'Parents each layer to the layer directly above it.' },
     { id: 'parentChain', name: 'Parent in Selection Order', cat: 'layers', icon: 'parent', desc: 'Creates a parent chain in selection order.' },

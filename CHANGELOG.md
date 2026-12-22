@@ -4,6 +4,14 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.29 – Highlighted tools
+
+**Added**
+- Right-click a tool > **Highlight**: the tile is filled with color and its label is larger, for the tools used all day.
+- **Null for Each Layer**: one null per selected layer (same as Shift + Parent to Null).
+
+---
+
 ## 1.0.28 – Smoother graph
 
 **Fixed**
