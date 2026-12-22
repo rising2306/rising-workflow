@@ -95,6 +95,95 @@
         return "Selected " + n + (o.alt ? " fill(s)" : (o.shift ? " stroke(s)" : " path(s)")) + ".";
     };
 
+    // ---------------- Shape to Path ----------------
+    // Rectangle / ellipse / polygon / star -> Bezier path, same place in the group, same start point and direction
+    // (Trim Paths keep working). AE's own "Convert To Bezier Path" cannot be called from a script.
+    // Shapes whose parameters are animated are left alone: a still path would lose the animation.
+    var KAPPA = 0.5522847;
+    function makeShape(pts) {  // pts: [x, y, inX, inY, outX, outY]
+        var s = new Shape(), v = [], a = [], b = [];
+        for (var i = 0; i < pts.length; i++) { v.push([pts[i][0], pts[i][1]]); a.push([pts[i][2], pts[i][3]]); b.push([pts[i][4], pts[i][5]]); }
+        s.vertices = v; s.inTangents = a; s.outTangents = b; s.closed = true;
+        return s;
+    }
+    function rectPts(w, h, x, y, r) {
+        var R = x + w / 2, L = x - w / 2, B = y + h / 2, U = y - h / 2;
+        r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        if (r <= 0) return [[R, U, 0, 0, 0, 0], [R, B, 0, 0, 0, 0], [L, B, 0, 0, 0, 0], [L, U, 0, 0, 0, 0]];
+        var k = r * KAPPA;
+        return [[R, U + r, 0, -k, 0, 0], [R, B - r, 0, 0, 0, k], [R - r, B, k, 0, 0, 0], [L + r, B, 0, 0, -k, 0],
+            [L, B - r, 0, k, 0, 0], [L, U + r, 0, 0, 0, -k], [L + r, U, -k, 0, 0, 0], [R - r, U, 0, 0, k, 0]];
+    }
+    function ellipsePts(w, h, x, y) {
+        var a = w / 2, b = h / 2, p = a * KAPPA, q = b * KAPPA;
+        return [[x, y - b, -p, 0, p, 0], [x + a, y, 0, -q, 0, q], [x, y + b, p, 0, -p, 0], [x - a, y, 0, q, 0, -q]];
+    }
+    function starPts(isStar, n, x, y, rot, inner, outer, inRound, outRound) {
+        n = Math.max(3, Math.floor(n));
+        var count = isStar ? n * 2 : n, out = [];
+        for (var i = 0; i < count; i++) {
+            var isIn = isStar && i % 2 === 1, r = isIn ? inner : outer;
+            var ang = -Math.PI / 2 + rot * Math.PI / 180 + i * 2 * Math.PI / count;
+            var t = (2 * Math.PI * r / (count * (isStar ? 2 : 4))) * (isIn ? inRound : outRound) / 100;
+            var tx = -Math.sin(ang) * t, ty = Math.cos(ang) * t;
+            out.push([x + r * Math.cos(ang), y + r * Math.sin(ang), -tx, -ty, tx, ty]);
+        }
+        return out;
+    }
+    T.shapeToPath = function () {
+        var c = MMW.comp(), layers = shapeLayers(c), found = [], done = 0, skipped = 0, i;
+        var KIND = { "ADBE Vector Shape - Rect": 1, "ADBE Vector Shape - Ellipse": 1, "ADBE Vector Shape - Star": 1 };
+        function walk(g, path) {
+            for (var j = 1; j <= g.numProperties; j++) {
+                var p = g.property(j);
+                if (KIND[p.matchName]) found.push({ layer: g.propertyGroup(g.propertyDepth), path: path, i: j });
+                else if (p.matchName === "ADBE Vector Group") walk(p.property("ADBE Vectors Group"), path.concat([j]));
+            }
+        }
+        for (i = 0; i < layers.length; i++) if (!layers[i].locked) walk(layers[i].property(ROOT), []);
+        if (!found.length) MMW.fail("No rectangle, ellipse, polygon or star on the selected layers.");
+        function group(f) {  // fresh reference: AE invalidates the old ones after every add / remove
+            var g = f.layer.property(ROOT);
+            for (var q = 0; q < f.path.length; q++) g = g.property(f.path[q]).property("ADBE Vectors Group");
+            return g;
+        }
+        for (i = 0; i < found.length; i++) {
+            var f = found[i], s = group(f).property(f.i), moving = false, kind = s.matchName;
+            for (var k = 1; k <= s.numProperties; k++) {
+                var pr = s.property(k);
+                if (pr.propertyType === PropertyType.PROPERTY && (pr.numKeys > 0 || (pr.expression !== "" && pr.expressionEnabled))) moving = true;
+            }
+            if (moving) { skipped++; continue; }
+            var val = function (n) { return s.property("ADBE Vector " + n).value; }, pts, pos, size;
+            if (kind === "ADBE Vector Shape - Rect") {
+                size = val("Rect Size"); pos = val("Rect Position");
+                pts = rectPts(size[0], size[1], pos[0], pos[1], val("Rect Roundness"));
+            } else if (kind === "ADBE Vector Shape - Ellipse") {
+                size = val("Ellipse Size"); pos = val("Ellipse Position");
+                pts = ellipsePts(size[0], size[1], pos[0], pos[1]);
+            } else {
+                pos = val("Star Position");
+                var isStar = val("Star Type") === 1;
+                pts = starPts(isStar, val("Star Points"), pos[0], pos[1], val("Star Rotation"), isStar ? val("Star Inner Radius") : 0, val("Star Outer Radius"),
+                    isStar ? val("Star Inner Roundess") : 0, val("Star Outer Roundess"));
+            }
+            var name = s.name, on = s.enabled, dir = s.property("ADBE Vector Shape Direction") ? s.property("ADBE Vector Shape Direction").value : 1;
+            var g2 = group(f);
+            g2.addProperty("ADBE Vector Shape - Group");
+            group(f).property(group(f).numProperties).moveTo(f.i);
+            var np = group(f).property(f.i);
+            np.name = name;
+            np.property("ADBE Vector Shape").setValue(makeShape(pts));
+            if (dir !== 1) try { np.property("ADBE Vector Shape Direction").setValue(dir); } catch (e) { /* default direction */ }
+            np.enabled = on;
+            group(f).property(f.i + 1).remove();
+            done++;
+        }
+        for (i = 0; i < layers.length; i++) layers[i].selected = true;
+        if (!done) MMW.fail("Skipped: the size / roundness of these shapes is animated.");
+        return "Converted " + done + " shape(s) to paths" + (skipped ? ", skipped " + skipped + " animated." : ".");
+    };
+
     // ---------------- Key All Paths ----------------
     // Keys every shape path and mask path of the selected layers at the playhead (current shape kept)
     // and leaves only the new keys selected, ready for the Graph Editor.
@@ -106,7 +195,7 @@
                 if (p.matchName === "ADBE Vector Shape" || p.matchName === "ADBE Mask Shape") all.push(p);
             });
         }
-        if (!all.length) MMW.fail("No paths on the selected layers (convert rectangles / ellipses to Bezier Path first).");
+        if (!all.length) MMW.fail("No paths on the selected layers (run Shape to Path first).");
         for (i = 0; i < all.length; i++) {
             if (all[i].numKeys) k = all[i].addKey(c.time);
             else { all[i].setValueAtTime(c.time, all[i].valueAtTime(c.time, true)); k = 1; }

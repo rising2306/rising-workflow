@@ -4,6 +4,13 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.40 – Shape to Path
+
+**Added**
+- **Shape to Path**: converts every rectangle, ellipse, polygon and star of the selected shape layers to a Bezier path, in one click. Order, name, start point and direction are kept, so Trim Paths look the same. Animated shapes are skipped.
+
+---
+
 ## 1.0.39 – Key All Paths
 
 **Added**

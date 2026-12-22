@@ -1,7 +1,7 @@
 {
-  "version": "1.0.39",
+  "version": "1.0.40",
   "date": "2026-12-22",
   "notes": [
-    "Key All Paths: one click keys every path of the selected layers"
+    "Shape to Path: rectangles, ellipses, polygons and stars become Bezier paths"
   ]
 }
