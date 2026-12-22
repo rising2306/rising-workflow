@@ -72,14 +72,37 @@
             }
             return s;
         }
+        function add(p, v, text) {
+            var h = hex(v);
+            if (!uniq[h]) { uniq[h] = [v[0], v[1], v[2], 1]; order.push(h); }
+            found.push({ prop: p, hex: h, text: text });
+        }
+        // Text color sits inside Source Text: linked with a style expression (JavaScript engine only).
+        // Text with keyframes, an expression or several colors is left alone.
+        function addText(L) {
+            var p = L.property("ADBE Text Properties").property("ADBE Text Document");
+            if (app.project.expressionEngine !== "javascript-1.0" || p.numKeys > 0 || p.expression !== "") return;
+            var d = p.value, first = null;
+            if (!d.applyFill || !d.text.length) return;
+            try {
+                for (var q = 0; q < d.text.length; q++) {
+                    var col = d.characterRange(q, q + 1).fillColor;
+                    if (first && hex(col) !== first) return;
+                    first = hex(col);
+                }
+            } catch (e) { /* no per-character styles in this version */ }
+            add(p, d.fillColor, true);
+        }
         for (var i = 0; i < layers.length; i++) {
+            if (layers[i].locked) continue;
             MMW.walkProps(layers[i], function (p) {
                 if (p.propertyValueType !== PropertyValueType.COLOR) return;
                 if (!p.canSetExpression || p.numKeys > 0 || p.expression !== "") return;
-                var h = hex(p.value);
-                if (!uniq[h]) { uniq[h] = p.value; order.push(h); }
-                found.push({ prop: p, hex: h });
+                // colors AE hides (layer styles that are off...) say they accept an expression, then refuse it
+                try { p.expression = "value"; p.expression = ""; } catch (e) { return; }
+                add(p, p.value, false);
             });
+            if (layers[i] instanceof TextLayer) addText(layers[i]);
         }
         if (!found.length) MMW.fail("No static colors found on the selected layers.");
 
@@ -93,7 +116,8 @@
         }
         var ref = "thisComp.layer(" + MMW.quote(ctrl.name) + ")";
         for (var f = 0; f < found.length; f++) {
-            found[f].prop.expression = ref + ".effect(" + MMW.quote(found[f].hex) + ")(1)";
+            var link = ref + ".effect(" + MMW.quote(found[f].hex) + ")(1)";
+            found[f].prop.expression = found[f].text ? "var c = " + link + ";\ntext.sourceText.style.setFillColor([c[0], c[1], c[2]]);" : link;
         }
         return order.length + " unique color(s), linked " + found.length + " propert(ies).";
     };

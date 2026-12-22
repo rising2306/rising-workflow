@@ -4,6 +4,16 @@ All notable changes to Rising Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.42 – Collect Colors fixed
+
+**Fixed**
+- **Collect Colors** stopped halfway on layers with hidden colors (layer styles that are off), linking only part of the colors.
+
+**Added**
+- Collect Colors also links the fill color of text layers (single-color text, JavaScript expression engine).
+
+---
+
 ## 1.0.41 – Add row order
 
 **Changed**

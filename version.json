@@ -1,7 +1,7 @@
 {
-  "version": "1.0.41",
+  "version": "1.0.42",
   "date": "2026-12-22",
   "notes": [
-    "Add row order: Solid, Shape, Text, Null, Adj, Cam, Light"
+    "Collect Colors fixed; it now collects text colors too"
   ]
 }
