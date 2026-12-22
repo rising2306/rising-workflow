@@ -87,13 +87,13 @@
 
     T.removeFolder = function (o) {
         var d = new Folder(o.dir);
-        var ours = d.name.indexOf("RisingGIF_") === 0 || d.name.indexOf("RisingDepth_") === 0 || (d.parent && d.parent.name === "Rising Depth");
+        var ours = d.name.indexOf("RisingGIF_") === 0 || d.name.indexOf("RisingDepth_") === 0 || (d.parent && d.parent.displayName === "Rising Depth");
         if (!d.exists || !ours) return "skip";  // only our temp / output folders
         var f = d.getFiles();
         for (var i = 0; i < f.length; i++) f[i].remove();
         var up = d.parent;
         d.remove();
-        if (up && up.name === "Rising Depth" && !up.getFiles().length) up.remove();  // nothing was kept: no empty folder left
+        if (up && up.displayName === "Rising Depth" && !up.getFiles().length) up.remove();  // nothing was kept: no empty folder left
         return "removed";
     };
     T.revealFile = function (o) {
