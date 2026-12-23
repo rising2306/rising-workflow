@@ -130,6 +130,7 @@
     fadeIn: '<path d="M3 19L21 5v14z"/>',
     fadeOut: '<path d="M3 5l18 14H3z"/>',
     glow: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+    frameBox: '<path d="M8 5h8M8 19h8M5 8v8M19 8v8"/><rect x="2.5" y="2.5" width="5" height="5" rx="1" fill="currentColor"/><rect x="2.5" y="16.5" width="5" height="5" rx="1" fill="currentColor"/><rect x="16.5" y="2.5" width="5" height="5" rx="1" fill="currentColor"/><rect x="16.5" y="16.5" width="5" height="5" rx="1" fill="currentColor"/>',
     motionTrail: '<circle cx="15.5" cy="12" r="5.5" fill="currentColor"/><path d="M10 5.8a8.3 8.3 0 0 0 0 12.4"/><path d="M6.3 6.8a8.3 8.3 0 0 0 0 10.4" opacity=".65"/><path d="M2.9 8.2a8.3 8.3 0 0 0 0 7.6" opacity=".35"/>',
     trimForward: '<circle cx="5" cy="12" r="2.5"/><path d="M7.5 12H21M16 7l5 5-5 5"/>',
     trimBackward: '<circle cx="19" cy="12" r="2.5"/><path d="M16.5 12H3M8 7l-5 5 5 5"/>',
